@@ -175,7 +175,7 @@
     <div class="wrap">
       <p class="eyebrow">Thesis showcase · Classical MVS upgrade path</p>
       <h1>OpenMVS on <span>templeRing</span></h1>
-      <p class="lede">A full, local, <strong>CPU-only OpenMVS chain</strong> on 47 registered views of the Temple of the Masks. The released v2.4.0 prebuilt reconstructed the temple but produced corrupted textures. A bounded follow-up with the official <strong>develop CI build (663dfe4)</strong> fixed texturing: <strong>clean gold texture, 20,213 faces, 647 KB web GLB</strong>.</p>
+      <p class="lede">A full, local, <strong>CPU-only OpenMVS chain</strong> on 47 registered views of the Temple of the Masks. The released v2.4.0 prebuilt reconstructed the temple but produced corrupted textures. A bounded follow-up with the official <strong>develop CI build (663dfe4)</strong> fixed texturing: <strong>clean gold texture, 20,213 faces, 647 kB / 632 KiB web GLB</strong>.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -187,7 +187,7 @@
       </div>
       <div class="pills" aria-label="Headline facts">
         <span class="pill"><b>templeRing</b> · 47 views · 640×480</span>
-        <span class="pill"><b>20,213</b> faces · 647 KB web GLB</span>
+        <span class="pill"><b>20,213</b> faces · 647 kB / 632 KiB web GLB</span>
         <span class="pill"><b>837.9 s</b> · geometry + fixed texture</span>
         <span class="pill"><b>560 MB</b> peak working set</span>
         <span class="pill">Intel i3-10100 · 15.8 GB RAM · CPU only</span>
@@ -250,11 +250,11 @@
               alt="OpenMVS masked templeRing reconstruction with clean gold texture, reconstructed by OpenMVS v2.4.0 geometry stages and textured with the develop build"></model-viewer>
           </div>
           <div class="viewer-foot">
-            Clean gold/stone texture across the temple: three horizontal bars, two openings, both side walls. The surface is smoother and less detailed than the baseline, and two tiny orange unmapped spots remain near the lower-left bar. Shown exactly as exported, no repainting.
+            Clean gold/stone texture across the temple: three horizontal bars, two openings, both side walls. The surface is smoother and less detailed than the baseline, and three tiny orange unmapped spots remain: two near the lower-left bar/opening and one at the bottom tip of the front-right pillar. Shown exactly as exported, no repainting.
             <div class="facts">
               <span class="fact"><b>20,213</b> faces</span>
               <span class="fact"><b>13,722</b> vertices in GLB</span>
-              <span class="fact"><b>647,264 B</b> (632 KB) GLB</span>
+              <span class="fact"><b>647,264 B</b> GLB · 647 kB / 632 KiB</span>
               <span class="fact"><b>512×1024</b> WebP atlas</span>
               <span class="fact">texture pass <b>2.70 s</b></span>
             </div>
@@ -363,9 +363,9 @@
         <div class="card card-pad">
           <h3>Proxy visual notes <span style="font-weight:400;color:var(--muted);font-size:13px">(not geometric accuracy)</span></h3>
           <ul class="list">
-            <li><b>OpenMVS fixed:</b> clearly readable golden temple with three horizontal bars and two openings; surface texture is sharp and continuous, with two tiny orange unmapped spots near the lower-left pillar.</li>
+            <li><b>OpenMVS fixed:</b> clearly readable golden temple with three horizontal bars and two openings; surface texture is sharp and continuous, with three tiny orange unmapped spots (two near the lower-left bar/opening and one at the bottom tip of the front-right pillar).</li>
             <li><b>OpenMVS fixed:</b> geometry is smoother and more rounded than the baseline; fine stone relief and chipped edges are softened or missing.</li>
-            <li><b>Baseline:</b> carries more high-frequency surface detail and relief, with the same silhouette; evenly coloured via vertex colour.</li>
+            <li><b>Baseline:</b> resolves more small surface detail and relief in the viewer, with the same silhouette and even vertex colour. This visual difference partly reflects its higher face count (64,979 web faces vs 20,213) and is not an accuracy measurement.</li>
           </ul>
           <p class="table-note">These are observations from rendered views on 2026-12-19. No ground-truth mesh, Chamfer distance, PSNR or SSIM was computed, so no accuracy claim is made in either direction.</p>
         </div>
@@ -379,7 +379,7 @@
       <div class="sec-head">
         <p class="kicker">Why v2.4.0 failed · second attempt</p>
         <h2>Released prebuilt vs develop CI build</h2>
-        <p>The released v2.4.0 binaries (build date 2026-01-20) produced corrupted atlases for the same data that a newer official build textures cleanly. Upstream issues <a href="https://github.com/cdcseacave/openMVS/issues/1257" target="_blank" rel="noopener">#1257</a> and <a href="https://github.com/cdcseacave/openMVS/issues/1258" target="_blank" rel="noopener">#1258</a> report the same “black textures / texture mesh anomaly” on 2.4.0, resolved on the develop branch; issue <a href="https://github.com/cdcseacave/openMVS/issues/1288" target="_blank" rel="noopener">#1288</a> also documents an inverted-mask bug in 2.4.0 <code>TextureMesh</code>.</p>
+        <p>The released v2.4.0 binaries (build date 2026-01-20) produced corrupted atlases for the same data that a newer official build textures cleanly. Upstream issues <a href="https://github.com/cdcseacave/openMVS/issues/1257" target="_blank" rel="noopener">#1257</a> and <a href="https://github.com/cdcseacave/openMVS/issues/1258" target="_blank" rel="noopener">#1258</a> report the same “black textures / texture mesh anomaly” on 2.4.0, resolved on the develop branch; merged PR <a href="https://github.com/cdcseacave/openMVS/pull/1288" target="_blank" rel="noopener">#1288</a> also documents an inverted-mask bug in 2.4.0 <code>TextureMesh</code>.</p>
       </div>
       <div class="grid g2">
         <div class="card">
@@ -401,9 +401,9 @@
             <span class="tag ok">Clean texture</span>
           </div>
           <div class="atlas">
-            <a href="./assets/atlas_fixed_full.png" target="_blank" rel="noopener" title="Open full-size fixed atlas PNG"><img src="./assets/atlas_fixed_thumb.png" alt="Fixed develop-build OpenMVS texture atlas: dense golden stone texture patches with only a tiny orange spot"></a>
+            <a href="./assets/atlas_fixed_full.png" target="_blank" rel="noopener" title="Open full-size fixed atlas PNG"><img src="./assets/atlas_fixed_thumb.png" alt="Fixed develop-build OpenMVS texture atlas: about 85 percent packed with golden stone temple texture and a flat khaki unused bottom band"></a>
             <div>
-              <p>The develop build packs 377 patches into a <b>512×1024</b> atlas that is almost entirely real temple texture, with only a tiny orange unmapped spot.</p>
+              <p>The develop build packs 377 patches into a <b>512×1024</b> atlas: about <b>85% is packed with real temple texture</b>, the bottom ~15% is flat two-tone khaki fill (unused atlas space), and only ~0.02% of pixels are orange unmapped spots at silhouette edges.</p>
               <p>The same 47 input PNGs and masks were used. The only change on the texturing stage was the binary: official GitHub Actions artifact <code>OpenMVS_Windows_Release_x64</code> (run 49006569252, commit 663dfe49, built 2026-12-12), plus importing the scene with that build's <code>InterfaceCOLMAP</code>.</p>
             </div>
           </div>
@@ -486,7 +486,7 @@
         <div class="tile"><div class="k">Primary result</div><div class="v">20,213 <small>faces</small></div><div class="s">10,132 vertices in refined PLY · texture from develop 663dfe4</div></div>
         <div class="tile"><div class="k">Combined local runtime</div><div class="v">837.9 <small>s</small></div><div class="s">13 min 58 s · geometry v2.4.0 + fixed texturing pass</div></div>
         <div class="tile"><div class="k">Peak working set</div><div class="v">560.0 <small>MB</small></div><div class="s">RefineMesh (v2.4.0); fixed TextureMesh used 94.0 MB</div></div>
-        <div class="tile"><div class="k">Web asset</div><div class="v">647 <small>KB</small></div><div class="s">GLB · 512×1024 WebP atlas · no extra decimation</div></div>
+        <div class="tile"><div class="k">Web asset</div><div class="v">647 <small>kB / 632 KiB</small></div><div class="s">GLB · 512×1024 WebP atlas · no extra decimation</div></div>
       </div>
 
       <div class="table-wrap">
@@ -604,8 +604,8 @@
           <p>Only 10% of masked depths fused (213,377 of 2,050,226). Densify logged a non-fatal depth-map cache memory warning under shared machine load. RefineMesh's default cleaning cut the masked mesh from 131,343 to 20,213 faces before refinement; the web GLB keeps all refined faces.</p>
         </div>
         <div class="gap info">
-          <h3><span class="dot"></span>Geometry is coarser than baseline; two tiny texture holes remain; no accuracy metrics</h3>
-          <p>The fixed OpenMVS mesh is recognisable and cleanly textured, but its surface is smoother/less detailed than the baseline and two tiny orange unmapped spots are visible near the lower-left bar. No ground-truth mesh exists here, so no Chamfer, accuracy/completeness, PSNR or SSIM score is reported. Only derived meshes, generated atlases and screenshots are hosted — never raw input photos. All processing was local.</p>
+          <h3><span class="dot"></span>Geometry is coarser than baseline; three tiny texture holes remain; no accuracy metrics</h3>
+          <p>The fixed OpenMVS mesh is recognisable and cleanly textured, but its surface is smoother/less detailed than the baseline and three tiny orange unmapped spots are visible (two near the lower-left bar/opening and one at the bottom tip of the front-right pillar). No ground-truth mesh exists here, so no Chamfer, accuracy/completeness, PSNR or SSIM score is reported. Only derived meshes, generated atlases and screenshots are hosted — never raw input photos. All processing was local.</p>
         </div>
       </div>
     </div>
