@@ -190,7 +190,7 @@
     <div class="wrap">
       <p class="eyebrow">Thesis showcase · classical MVS across scenes</p>
       <h1>OpenMVS across the <span>thesis scenes</span></h1>
-      <p class="lede">10 thesis scenes pushed through one OpenMVS chain — <strong>geometry on the v2.4.0 prebuilt, texturing fixed with the official develop CI build 663dfe4</strong> — and compared side-by-side with each existing baseline. <strong>10 of 12 scenes completed with fixed OpenMVS textures · 0 failed · 1 skipped/pending · 1 infeasible.</strong> ignatius was prepared and started but stopped for the time-box; fine_flower has no sparse model.</p>
+      <p class="lede">12 thesis scenes pushed through one OpenMVS chain - <strong>geometry on the v2.4.0 prebuilt, texturing fixed with the official develop CI build 663dfe4</strong> - and compared side-by-side with each existing baseline. <strong>12 of 12 scenes completed with fixed OpenMVS textures.</strong> All 12 scenes are covered, including ignatius and calibration-only fine_flower.</p>
       <div class="cta">
         <a class="btn primary" href="./templeRing.html">templeRing deep-dive →</a>
         <a class="btn" href="#matrix">Comparison matrix</a>
@@ -198,7 +198,7 @@
         <a class="btn ghost" href="https://github.com/DimonBel/thesis-openmvs-showcase" target="_blank" rel="noopener">Site repo ↗</a>
       </div>
       <div class="pills">
-        <span class="pill"><b>10 / 12</b> scenes completed</span>
+        <span class="pill"><b>12 / 12</b> scenes completed</span>
         <span class="pill"><b>v2.4.0</b> geometry + <b>develop 663dfe4</b> TextureMesh</span>
         <span class="pill">CPU only · sequential batch · 76 min budget</span>
         <span class="pill">PINHOLE rewrite · max-dim 480 work copies</span>
@@ -215,9 +215,9 @@
         <p>Geometry stages are OpenMVS v2.4.0 prebuilt (its TextureMesh is broken — see the <a href="./templeRing.html">templeRing deep-dive</a>); texturing and the interface import are the official develop build 663dfe49. High-resolution scenes are downscaled in the work copy to max dimension 480 to fit the budget; details are recorded in the matrix and <code>results.json</code>.</p>
       </div>
       <div class="tiles">
-        <div class="tile"><div class="k">Completed</div><div class="v">10 <small>scenes</small></div><div class="s">fixed textured OpenMVS GLB + baseline</div></div>
-        <div class="tile"><div class="k">Failed / skipped</div><div class="v">0 <small>failed</small> · 1 <small>skipped</small></div><div class="s">budget or stage timeout; never presented as complete</div></div>
-        <div class="tile"><div class="k">Infeasible</div><div class="v">1 <small>scene</small></div><div class="s">fine_flower: no COLMAP sparse model (0/60 poses)</div></div>
+        <div class="tile"><div class="k">Completed</div><div class="v">12 <small>scenes</small></div><div class="s">fixed textured OpenMVS GLB + baseline</div></div>
+        <div class="tile"><div class="k">Failed / skipped</div><div class="v">0 <small>failed</small> · 0 <small>skipped</small></div><div class="s">budget or stage timeout; never presented as complete</div></div>
+        <div class="tile"><div class="k">Infeasible</div><div class="v">0 <small>scenes</small></div><div class="s">fine_flower was completed via the calibration-only route</div></div>
         <div class="tile"><div class="k">Fixed texturing</div><div class="v">2.7–6 <small>s</small></div><div class="s">develop 663dfe4 TextureMesh per scene (see matrix)</div></div>
       </div>
       <div class="callout amber" style="margin-top:16px">Scope note: these are visual comparisons with reduced-resolution OpenMVS work copies and tuned RefineMesh settings, not accuracy benchmarks. Baselines are web-optimised copies of the existing pipeline outputs (shared assets or optimised here with the shared gltf-transform tool). Per-scene outcomes and exact numbers are in the matrix, <code>results.json</code> (<code>scenes</code> list) and <code>README.md</code>.</div>
@@ -235,7 +235,7 @@
         <table class="matrix">
           <thead><tr><th>Scene</th><th>Views</th><th>OpenMVS fixed GLB</th><th>Baseline web GLB</th><th class="num">Runtime</th><th class="num">Peak WS</th><th>Status</th><th>Notes</th></tr></thead>
           <tbody>
-          <tr><td><a href="#scene-templeRing"><b>templeRing</b></a></td><td>47/47</td><td>20,213 faces · 647.3 kB</td><td>64,979 faces · 1,952,752 B</td><td class="num">837.9 s</td><td class="num">560.02 MB</td><td><span class="yes">completed</span></td><td class="small">Deep-dive page preserved; full first-attempt evidence</td></tr><tr><td><a href="#scene-fine_plant"><b>fine_plant</b></a></td><td>45/45</td><td>5,436 faces · 245.7 kB</td><td>45,122 faces · 1,683,068 B</td><td class="num">1099.2 s</td><td class="num">263.43 MB</td><td><span class="yes">completed</span></td><td class="small">Fine plant, 45 views at native 450x450.</td></tr><tr><td><a href="#scene-fine_octopus"><b>fine_octopus</b></a></td><td>51/51</td><td>10,109 faces · 416.9 kB</td><td>60,000 faces · 2,929,320 B</td><td class="num">587.3 s</td><td class="num">460.52 MB</td><td><span class="yes">completed</span></td><td class="small">Fine octopus, 51 views downscaled 600-&gt;480.</td></tr><tr><td><a href="#scene-templeSparse"><b>templeSparse</b></a></td><td>16/16</td><td>12,768 faces · 371.8 kB</td><td>49,514 faces · 1,253,768 B</td><td class="num">57.9 s</td><td class="num">158.22 MB</td><td><span class="yes">completed</span></td><td class="small">Temple sparse ring, 16 views downscaled 640x480-&gt;480x360; sparse/masks/baseline from templeSparseRing.</td></tr><tr><td><a href="#scene-dinoSparse"><b>dinoSparse</b></a></td><td>6/16</td><td>10,933 faces · 287.4 kB</td><td>49,249 faces · 1,207,420 B</td><td class="num">57.2 s</td><td class="num">106.57 MB</td><td><span class="yes">completed</span></td><td class="small">Dino sparse ring, 6 of 16 views registered (colmap_attempt1_sparse; sparse/0 empty).</td></tr><tr><td><a href="#scene-dinoRing"><b>dinoRing</b></a></td><td>24/48</td><td>18,790 faces · 545.3 kB</td><td>64,999 faces · 1,953,964 B</td><td class="num">164.9 s</td><td class="num">201.44 MB</td><td><span class="yes">completed</span></td><td class="small">Dino ring, 24 of 48 views registered (colmap_attempt2_sparse; sparse/0 empty; 783 sparse points).</td></tr><tr><td><a href="#scene-fine_fence"><b>fine_fence</b></a></td><td>32/53</td><td>11,671 faces · 474.1 kB</td><td>59,340 faces · 1,152,012 B</td><td class="num">128.1 s</td><td class="num">321.06 MB</td><td><span class="yes">completed</span></td><td class="small">Fine fence, 32 of 53 views registered (partial).</td></tr><tr><td><a href="#scene-bust"><b>bust</b></a></td><td>48/52</td><td>43,965 faces · 1,226,528 B</td><td>60,000 faces · 2,182,604 B</td><td class="num">284.8 s</td><td class="num">306.07 MB</td><td><span class="yes">completed</span></td><td class="small">Bust, 48 of 52 views registered; 1504x2256 downscaled to 320x480.</td></tr><tr><td><a href="#scene-fine_dino_skull"><b>fine_dino_skull</b></a></td><td>66/66</td><td>18,580 faces · 687.0 kB</td><td>59,026 faces · 1,368,544 B</td><td class="num">2508.3 s*</td><td class="num">573.55 MB</td><td><span class="yes">completed</span></td><td class="small">Fine dino skull, 66 views downscaled 900-&gt;480.</td></tr><tr><td><a href="#scene-ganesha"><b>ganesha</b></a></td><td>55/55</td><td>6,876 faces · 235.1 kB</td><td>59,996 faces · 3,096,844 B</td><td class="num">203.2 s</td><td class="num">238.05 MB</td><td><span class="yes">completed</span></td><td class="small">Ganesha, 55 views; 2176x4608 downscaled to 227x480.</td></tr><tr><td><a href="#scene-ignatius"><b>ignatius</b></a></td><td>66/66</td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="skip">skipped (budget)</span></td><td class="small">Batch stopped at 21:29 after 10 scenes completed (templeRing, fine_plant, fine_octopus, templeSparse, dinoSparse, dinoRing, fine_fence, bust, fine_dino_skull, ganesha). ignatius 66</td></tr><tr><td><a href="#scene-fine_flower"><b>fine_flower</b></a></td><td>0/60</td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="skip">infeasible</span></td><td class="small">No COLMAP sparse model (0/60 poses) — OpenMVS cannot run</td></tr>
+          <tr><td><a href="#scene-templeRing"><b>templeRing</b></a></td><td>47/47</td><td>20,213 faces · 647.3 kB</td><td>64,979 faces · 1,952,752 B</td><td class="num">837.9 s</td><td class="num">560.02 MB</td><td><span class="yes">completed</span></td><td class="small">Deep-dive page preserved; full first-attempt evidence</td></tr><tr><td><a href="#scene-fine_plant"><b>fine_plant</b></a></td><td>45/45</td><td>5,436 faces · 245.7 kB</td><td>45,122 faces · 1,683,068 B</td><td class="num">1099.2 s</td><td class="num">263.43 MB</td><td><span class="yes">completed</span></td><td class="small">Fine plant, 45 views at native 450x450.</td></tr><tr><td><a href="#scene-fine_octopus"><b>fine_octopus</b></a></td><td>51/51</td><td>10,109 faces · 416.9 kB</td><td>60,000 faces · 2,929,320 B</td><td class="num">587.3 s</td><td class="num">460.52 MB</td><td><span class="yes">completed</span></td><td class="small">Fine octopus, 51 views downscaled 600-&gt;480.</td></tr><tr><td><a href="#scene-templeSparse"><b>templeSparse</b></a></td><td>16/16</td><td>12,768 faces · 371.8 kB</td><td>49,514 faces · 1,253,768 B</td><td class="num">57.9 s</td><td class="num">158.22 MB</td><td><span class="yes">completed</span></td><td class="small">Temple sparse ring, 16 views downscaled 640x480-&gt;480x360; sparse/masks/baseline from templeSparseRing.</td></tr><tr><td><a href="#scene-dinoSparse"><b>dinoSparse</b></a></td><td>6/16</td><td>10,933 faces · 287.4 kB</td><td>49,249 faces · 1,207,420 B</td><td class="num">57.2 s</td><td class="num">106.57 MB</td><td><span class="yes">completed</span></td><td class="small">Dino sparse ring, 6 of 16 views registered (colmap_attempt1_sparse; sparse/0 empty).</td></tr><tr><td><a href="#scene-dinoRing"><b>dinoRing</b></a></td><td>24/48</td><td>18,790 faces · 545.3 kB</td><td>64,999 faces · 1,953,964 B</td><td class="num">164.9 s</td><td class="num">201.44 MB</td><td><span class="yes">completed</span></td><td class="small">Dino ring, 24 of 48 views registered (colmap_attempt2_sparse; sparse/0 empty; 783 sparse points).</td></tr><tr><td><a href="#scene-fine_fence"><b>fine_fence</b></a></td><td>32/53</td><td>11,671 faces · 474.1 kB</td><td>59,340 faces · 1,152,012 B</td><td class="num">128.1 s</td><td class="num">321.06 MB</td><td><span class="yes">completed</span></td><td class="small">Fine fence, 32 of 53 views registered (partial).</td></tr><tr><td><a href="#scene-bust"><b>bust</b></a></td><td>48/52</td><td>43,965 faces · 1,226,528 B</td><td>60,000 faces · 2,182,604 B</td><td class="num">284.8 s</td><td class="num">306.07 MB</td><td><span class="yes">completed</span></td><td class="small">Bust, 48 of 52 views registered; 1504x2256 downscaled to 320x480.</td></tr><tr><td><a href="#scene-fine_dino_skull"><b>fine_dino_skull</b></a></td><td>66/66</td><td>18,580 faces · 687.0 kB</td><td>59,026 faces · 1,368,544 B</td><td class="num">2508.3 s*</td><td class="num">573.55 MB</td><td><span class="yes">completed</span></td><td class="small">Fine dino skull, 66 views downscaled 900-&gt;480.</td></tr><tr><td><a href="#scene-ganesha"><b>ganesha</b></a></td><td>55/55</td><td>6,876 faces · 235.1 kB</td><td>59,996 faces · 3,096,844 B</td><td class="num">203.2 s</td><td class="num">238.05 MB</td><td><span class="yes">completed</span></td><td class="small">Ganesha, 55 views; 2176x4608 downscaled to 227x480.</td></tr><tr><td><a href="#scene-ignatius"><b>ignatius</b></a></td><td>66/66</td><td>17,666 faces · 751.1 kB</td><td>58,120 faces · 5,895,512 B</td><td class="num">730.5 s</td><td class="num">332.25 MB</td><td><span class="yes">completed</span></td><td class="small">Ignatius (iter2_coverage sparse/masks/baseline), 66 views downscaled 1920x1080-&gt;480x270.</td></tr><tr><td><a href="#scene-fine_flower"><b>fine_flower</b></a></td><td>60/60</td><td>9,812 faces · 434.0 kB</td><td>59,341 faces · 1,351,068 B</td><td class="num">1366.0 s</td><td class="num">349.11 MB</td><td><span class="yes">completed</span></td><td class="small">Fine flower, 60 views (1200×800 → 480×320). COLMAP SfM gave 0/60 poses; COLMAP TXT built from the provided calibration JSON (60 PINHOLE poses, 0 sparse 3D points).</td></tr>
           </tbody>
         </table>
       </div>
@@ -561,21 +561,67 @@
           <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">55/55 registered, 2176×4608 originals downscaled to 227×480. OpenMVS produced a small 6,876-face mesh but most of its surface is flat orange empty-colour fill (unmapped texture), with only a small textured fragment; the clean run used the fixed develop TextureMesh, so this is a geometry/coverage failure for this downscaled masked ganesha scene, not the v2.4.0 atlas bug. Baseline is the full-colour ganesha. </div>
         </article>
 
-      <article class="card scene-card" id="scene-ignatius">
-        <div class="viewer-head">
-          <div><h3>ignatius</h3><p>Ignatius (iter2_coverage sparse/masks/baseline), 66 views downscaled 1920x1080-&gt;480x270.</p></div>
-          <span class="tag note">Skipped · time budget</span>
-        </div>
-        <div class="scene-missing"><b>Status: Skipped · time budget.</b> Batch stopped at 21:29 after 10 scenes completed (templeRing, fine_plant, fine_octopus, templeSparse, dinoSparse, dinoRing, fine_fence, bust, fine_dino_skull, ganesha). ignatius 66 views/51,130 sparse points was prepared/started but not completed to protect the 2-hour delivery time-box.</div>
-      </article>
+        <article class="card scene-card" id="scene-ignatius">
+          <div class="viewer-head">
+            <div><h3>ignatius</h3><p>Ignatius (iter2_coverage sparse/masks/baseline), 66 views downscaled 1920x1080-&gt;480x270.</p></div>
+            <span class="tag warn">Completed · coarse / orange gaps</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/ignatius_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of ignatius"></model-viewer></div>
+              <div class="viewer-foot">512×1024 RGB · faces 17,666 · extents [1.7816, 2.883, 1.4271]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/ignatius.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of ignatius"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 58,120 faces · 5,895,512 B (5.90 MB). Source <code>iter2_coverage/final/object.glb</code>: 58,120 faces, 5,895,512 B. Encoding: (2048, 1206) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>66/66</b></span>
+          <span class="fact"><b>17,666</b> OpenMVS faces</span>
+          <span class="fact"><b>8,835</b> refined PLY verts</span>
+          <span class="fact"><b>16,028</b> GLB verts</span>
+          <span class="fact"><b>751.1 kB (733 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>58,120</b> baseline web faces</span>
+          <span class="fact"><b>5,895,512 B (5.90 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>730.5 s</b></span>
+          <span class="fact">peak WS <b>332.25 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">66/66 registered, 1920×1080 downscaled to 480×270. Geometry v2.4.0 (Densify 85.4 s, Reconstruct 5.2 s, Refine 573.8 s) + fixed develop TextureMesh 61.63 s → 512×1024 clean atlas, 17,666 faces, 8,835 refined PLY vertices. The result is a coarse, column-like statue with orange unmapped gaps (17,666 faces vs 58,120 in the baseline; low-fusion coarse geometry). All 66 images are in the source sparse model. Workaround: dev InterfaceCOLMAP timed out (>180 s) reading ignatius 19.8 MB images.txt (213k 2D observations), so develop TextureMesh was run directly on the v2.4.0 scene.mvs (same cameras/images). Its 180 s dev-import attempt is excluded from the 730.5 s total and kept in logs/ignatius_05_import_dev_failed.*. </div>
+        </article>
 
-      <article class="card scene-card" id="scene-fine_flower">
-        <div class="viewer-head">
-          <div><h3>fine_flower</h3><p>Fine flower, 60 views: no COLMAP sparse model exists (thesis audit: 0/60 poses) -&gt; cannot run OpenMVS.</p></div>
-          <span class="tag warn">Infeasible · no sparse model</span>
-        </div>
-        <div class="scene-missing"><b>Status: Infeasible · no sparse model.</b> No COLMAP sparse model exists for fine_flower (thesis audit: 0/60 poses). OpenMVS needs camera poses + sparse points, so the chain was not started.</div>
-      </article>
+        <article class="card scene-card" id="scene-fine_flower">
+          <div class="viewer-head">
+            <div><h3>fine_flower</h3><p>Fine flower, 60 views (1200×800 → 480×320). COLMAP SfM gave 0/60 poses; COLMAP TXT built from the provided calibration JSON (60 PINHOLE poses, 0 sparse 3D points).</p></div>
+            <span class="tag ok">Completed · calibration-only route</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/fine_flower_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of fine_flower"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 9,812 · extents [2.3055, 2.0235, 2.5821]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/fine_flower.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of fine_flower"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 59,341 faces · 1,351,068 B (1.35 MB). Source <code>scenes/fine_flower/final/object_display.glb</code>: 2,379,158 faces, 176,012,328 B. Encoding: (1024, 657) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>60/60</b></span>
+          <span class="fact"><b>9,812</b> OpenMVS faces</span>
+          <span class="fact"><b>4,900</b> refined PLY verts</span>
+          <span class="fact"><b>9,056</b> GLB verts</span>
+          <span class="fact"><b>434.0 kB (424 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>59,341</b> baseline web faces</span>
+          <span class="fact"><b>1,351,068 B (1.35 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>1366.0 s</b></span>
+          <span class="fact">peak WS <b>349.11 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">60/60 poses from the provided calibration JSON (PINHOLE, world_to_cam), 0 sparse 3D points; COLMAP SfM had 0/60 poses. Built a PINHOLE COLMAP TXT with scripts/build_calibrated_scene.py and downscaled 1200×800 → 480×320. InterfaceCOLMAP exported 60 images / 0 points; DensifyPointCloud needed --estimate-roi 0 --crop-to-roi 0 and logged 'empty point-cloud, rough neighbor views selection based on image pairs baseline', then completed (1,017,303 depths → 63,370 points, 6%, 903 s). ReconstructMesh gave 32,804 faces; RefineMesh 9,812 faces; develop TextureMesh produced a clean 256×1024 atlas (740 patches) in 2.73 s. Rendered result: clean pink flower/petals cluster, simpler than the branchy brown source baseline. </div>
+        </article>
     </div>
   </section>
 
@@ -587,14 +633,14 @@
       </div>
       <div class="gaps">
         <div class="gap warn"><h3><span class="dot"></span>Hybrid binaries and reduced resolution</h3><p>Geometry uses the released v2.4.0 prebuilt (faster than the develop build; its TextureMesh is broken). Texturing uses develop 663dfe49. High-resolution scenes were downscaled in work copies to max dimension 480, RefineMesh ran with <code>--resolution-level 1 --scales 1 --max-face-area 32</code>, and <code>fine_plant</code> was the only scene run on develop end-to-end (a ~18 min timing pilot).</p></div>
-        <div class="gap warn"><h3><span class="dot"></span>Partial and infeasible scenes</h3><p>dinoRing uses 24/48 registered views, fine_fence 32/53, dinoSparse 6/16, bust 48/52. For dinoRing and dinoSparse <code>cameras/sparse/0</code> was empty, so the COLMAP attempt models were used. fine_flower has no sparse model at all (thesis audit 0/60 poses) and cannot run OpenMVS.</p></div>
-        <div class="gap info"><h3><span class="dot"></span>Baselines modified for the web</h3><p>templeRing, bust, ganesha, fine_octopus, fine_plant and dinoRing baselines come from <code>_shared/baseline</code> unchanged. fine_dino_skull and fine_fence source baselines (64.8 MB / 143.4 MB) were simplified to ~60k faces with shared <code>build_glb.mjs --sloppy 1</code>; templeSparse and dinoSparse likewise; ignatius baseline is copied directly from <code>iter2_coverage/final/object.glb</code> (5.9 MB).</p></div>
+        <div class="gap warn"><h3><span class="dot"></span>Partial-input scenes and the calibration-only route</h3><p>dinoRing uses 24/48 registered views, fine_fence 32/53, dinoSparse 6/16, bust 48/52; for dinoRing and dinoSparse <code>cameras/sparse/0</code> was empty, so the COLMAP attempt models were used. fine_flower had no COLMAP SfM poses (0/60) or sparse points, but its provided calibration JSON (60 PINHOLE poses) was converted to COLMAP TXT; InterfaceCOLMAP exported 60 images / 0 points and DensifyPointCloud ran with <code>--estimate-roi 0 --crop-to-roi 0</code> (warning about empty point-cloud, rough neighbor selection) to produce 63,370 dense points. ignatius's fixed TextureMesh was run on the v2.4.0 scene because dev InterfaceCOLMAP timed out reading its 19.8 MB images.txt.</p></div>
+        <div class="gap info"><h3><span class="dot"></span>Baselines modified for the web</h3><p>templeRing, bust, ganesha, fine_octopus, fine_plant and dinoRing baselines come from <code>_shared/baseline</code> unchanged. fine_dino_skull, fine_fence and fine_flower source baselines (64.8 MB / 143.4 MB / 176.0 MB) were simplified to ~60k faces with shared <code>build_glb.mjs --sloppy 1</code>; templeSparse and dinoSparse likewise; ignatius baseline is copied directly from <code>iter2_coverage/final/object.glb</code> (5.9 MB).</p></div>
         <div class="gap info"><h3><span class="dot"></span>Visual comparison only</h3><p>No ground-truth mesh, Chamfer distance, accuracy/completeness score, PSNR or SSIM was computed. Viewers auto-frame each model, so relative apparent size is not a measurement. Only derived meshes and atlas images are hosted; no input photos are published.</p></div>
       </div>
-      <div class="note-row"><span class="small">Generated 2026-12-19 21:36 · local processing only · OpenMVS is AGPL-3.0; this is an independent thesis showcase.</span><div class="linkrow"><a href="./templeRing.html">templeRing deep-dive →</a><a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">OpenMVS source ↗</a><a href="https://github.com/DimonBel/thesis-openmvs-showcase" target="_blank" rel="noopener">Site repo ↗</a></div></div>
+      <div class="note-row"><span class="small">Generated 2026-12-19 22:41 · local processing only · OpenMVS is AGPL-3.0; this is an independent thesis showcase.</span><div class="linkrow"><a href="./templeRing.html">templeRing deep-dive →</a><a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">OpenMVS source ↗</a><a href="https://github.com/DimonBel/thesis-openmvs-showcase" target="_blank" rel="noopener">Site repo ↗</a></div></div>
     </div>
   </section>
 </main>
-<footer><div class="wrap"><div><b>OpenMVS across thesis scenes</b> · generated 2026-12-19 21:36 · <a href="#top">Back to top ↑</a></div><div>OpenMVS is developed at <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a> (AGPL-3.0). Independent thesis showcase; baseline meshes from the existing thesis pipeline. No raw photos hosted.</div><div>Viewer: local <code>&lt;model-viewer&gt;</code> 0.8.2 bundle · 26 viewer instances expected on this page (10 scene pairs × 2, plus 6 in the deep-dive page which is separate).</div></div></footer>
+<footer><div class="wrap"><div><b>OpenMVS across thesis scenes</b> · generated 2026-12-19 22:41 · <a href="#top">Back to top ↑</a></div><div>OpenMVS is developed at <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a> (AGPL-3.0). Independent thesis showcase; baseline meshes from the existing thesis pipeline. No raw photos hosted.</div><div>Viewer: local <code>&lt;model-viewer&gt;</code> 0.8.2 bundle · 24 viewer instances on this page (12 scene pairs × 2; the templeRing deep-dive page has 6 more).</div></div></footer>
 </body>
 </html>
