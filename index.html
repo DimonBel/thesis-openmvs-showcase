@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMVS on templeRing · Thesis Showcase</title>
+<meta name="description" content="CPU-only OpenMVS v2.4.0 pipeline on the templeRing dataset: full chain, textured result, clay geometry, baseline comparison and honest known gaps.">
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+  :root{
+    --bg:#0d1117; --bg-2:#121923; --panel:#161f2b; --panel-2:#1b2635;
+    --line:#283446; --ink:#e8edf4; --muted:#9aa8bb; --soft:#c7d1de;
+    --sand:#e4b66f; --sand-2:#f0cd92; --teal:#6fd3c7; --red:#ff8b7b; --green:#8fe0a2;
+    --viewer:#efede8; --radius:18px; --max:1180px;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--sand-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd{font-family:var(--mono);font-size:.88em;background:#0b1119;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#dbe6f3}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  /* top bar */
+  .top{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:22px;height:58px}
+  .brand{font-family:var(--serif);font-size:20px;letter-spacing:.2px;color:var(--ink);white-space:nowrap}
+  .brand b{color:var(--sand)}
+  .navlinks{display:flex;gap:18px;margin-left:auto;font-size:14px;flex-wrap:wrap}
+  .navlinks a{color:var(--soft)}
+  .navlinks a:hover{color:var(--sand-2);text-decoration:none}
+  /* hero */
+  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(900px 420px at 82% 8%,rgba(228,182,111,.17),transparent 62%),
+      radial-gradient(700px 380px at 6% 90%,rgba(111,211,199,.10),transparent 60%),
+      linear-gradient(180deg,#0f1520 0%,#0d1117 100%);}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:56px 56px;mask-image:linear-gradient(180deg,rgba(0,0,0,.7),transparent 88%)}
+  .hero .wrap{position:relative;z-index:1;padding-top:68px;padding-bottom:58px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);font-weight:700;margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,6.2vw,76px);line-height:1.02;letter-spacing:-1.4px;margin:0 0 18px}
+  h1 span{color:var(--sand-2)}
+  .lede{font-size:clamp(17px,2vw,20px);color:var(--soft);max-width:780px;margin:0 0 26px}
+  .lede strong{color:var(--ink);font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border-radius:10px;font-weight:650;font-size:14px;border:1px solid var(--line);color:var(--ink);background:var(--panel);transition:.15s}
+  .btn:hover{border-color:#42546c;text-decoration:none;transform:translateY(-1px)}
+  .btn.primary{background:var(--sand);border-color:var(--sand);color:#1d160b}
+  .btn.primary:hover{background:var(--sand-2)}
+  .btn.ghost{background:transparent}
+  .btn svg{width:15px;height:15px;flex:none}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-size:12.5px;color:var(--soft);border:1px solid var(--line);background:rgba(22,31,43,.75);border-radius:999px;padding:5px 11px}
+  .pill b{color:var(--ink)}
+  .pill.warn{border-color:rgba(255,139,123,.45);color:#ffc5bc}
+  /* sections */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .sec-head{margin-bottom:28px;max-width:840px}
+  .kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0 0 8px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.6vw,42px);line-height:1.12;letter-spacing:-.5px;margin:0 0 12px}
+  h3{font-size:18px;margin:0 0 6px;letter-spacing:-.1px}
+  .sec-head p{color:var(--muted);margin:0;font-size:16px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+  /* cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .card-pad{padding:20px 22px}
+  .viewer-card{display:flex;flex-direction:column}
+  .viewer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px}
+  .viewer-head h3{margin:0 0 3px;font-size:17px}
+  .viewer-head p{margin:0;color:var(--muted);font-size:13.5px}
+  .tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft);background:#0f1722;white-space:nowrap}
+  .tag.ok{border-color:rgba(143,224,162,.45);color:#a9eab8}
+  .tag.bad{border-color:rgba(255,139,123,.5);color:#ffc0b6}
+  .tag.note{border-color:rgba(228,182,111,.5);color:var(--sand-2)}
+  .viewer-shell{border-radius:12px;overflow:hidden;background:var(--viewer);margin:0 14px}
+  model-viewer{display:block;width:100%;height:440px;background:var(--viewer);--poster-color:var(--viewer);touch-action:pan-y}
+  .viewer-foot{padding:14px 18px 18px;font-size:13.5px;color:var(--muted)}
+  .facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .fact{font-size:12px;color:var(--soft);background:#0f1722;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+  .fact b{color:var(--ink)}
+  .callout{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,139,123,.35);background:rgba(255,139,123,.07);color:#ffd1c9;font-size:13px}
+  .callout.neutral{border-color:var(--line);background:#0f1722;color:var(--soft)}
+  .callout.amber{border-color:rgba(228,182,111,.35);background:rgba(228,182,111,.06);color:#f2dcb8}
+  /* pipeline */
+  .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px}
+  @media (max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.flow{grid-template-columns:1fr}}
+  .step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step .n{font-family:var(--mono);font-size:11.5px;color:var(--sand);letter-spacing:.08em}
+  .step h3{font-size:15px;margin:6px 0 4px;font-family:var(--mono);font-weight:650;letter-spacing:-.2px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  .note-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:18px}
+  .linkrow{display:flex;flex-wrap:wrap;gap:8px}
+  .linkrow a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:#0f1722;color:var(--sand-2)}
+  .linkrow a:hover{text-decoration:none;border-color:#4a5a70}
+  /* tables */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:#111924;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.total td{background:#111a26;font-weight:700;color:var(--ink)}
+  .table-note{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:520px){.tiles{grid-template-columns:1fr}}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .tile .k{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .tile .v{font-family:var(--serif);font-size:29px;line-height:1.15;margin:5px 0 2px;color:var(--ink)}
+  .tile .v small{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .tile .s{font-size:12.5px;color:var(--muted)}
+  /* atlas evidence */
+  .atlas{display:flex;gap:16px;align-items:flex-start;padding:18px}
+  .atlas img{width:168px;height:168px;border-radius:10px;border:1px solid var(--line);background:#ff7f1b;flex:none}
+  .atlas p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+  .atlas p b{color:var(--ink)}
+  @media (max-width:600px){.atlas{flex-direction:column}.atlas img{width:100%;height:auto}}
+  /* gaps */
+  .gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:900px){.gaps{grid-template-columns:1fr}}
+  .gap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .gap h3{font-size:15.5px;display:flex;gap:9px;align-items:flex-start;margin-bottom:6px}
+  .gap h3 .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--red)}
+  .gap.warn h3 .dot{background:var(--sand)}
+  .gap.info h3 .dot{background:var(--teal)}
+  .gap p{margin:0;font-size:13.5px;color:var(--muted)}
+  .gap p + p{margin-top:8px}
+  .gap code{font-size:12px}
+  /* compare list */
+  .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+  @media (max-width:900px){.compare{grid-template-columns:1fr}}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{position:relative;padding:7px 0 7px 20px;color:var(--soft);font-size:14px;border-bottom:1px dashed rgba(40,52,70,.8)}
+  .list li:last-child{border-bottom:0}
+  .list li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--sand)}
+  .list.neg li::before{background:var(--red)}
+  .list.pos li::before{background:var(--green)}
+  .list b{color:var(--ink)}
+  footer{padding:34px 0 46px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;flex-direction:column;gap:8px}
+  footer b{color:var(--soft)}
+  .nowrap{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>OpenMVS</b> · templeRing</a>
+    <nav class="navlinks" aria-label="Page sections">
+      <a href="#results">Results</a>
+      <a href="#compare">Baseline</a>
+      <a href="#ablation">Ablation</a>
+      <a href="#stats">Stats</a>
+      <a href="#gaps">Gaps</a>
+      <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">Source ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Thesis showcase · Classical MVS upgrade path</p>
+      <h1>OpenMVS on <span>templeRing</span></h1>
+      <p class="lede">A full, local, <strong>CPU-only OpenMVS v2.4.0</strong> chain on 47 registered views of the Temple of the Masks: <strong>geometry reconstructs, the texture output does not hold up</strong>, and the difference is shown here rather than hidden.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          github.com/cdcseacave/openMVS
+        </a>
+        <a class="btn" href="https://github.com/cdcseacave/openMVS/wiki" target="_blank" rel="noopener">Documentation wiki ↗</a>
+        <a class="btn ghost" href="https://github.com/cdcseacave/openMVS/wiki/Usage" target="_blank" rel="noopener">Usage example ↗</a>
+        <a class="btn ghost" href="https://github.com/cdcseacave/openMVS/releases/tag/v2.4.0" target="_blank" rel="noopener">Release v2.4.0 ↗</a>
+      </div>
+      <div class="pills" aria-label="Headline facts">
+        <span class="pill"><b>templeRing</b> · 47 views · 640×480</span>
+        <span class="pill"><b>20,213</b> faces · masked run</span>
+        <span class="pill"><b>846.6 s</b> · MVS chain</span>
+        <span class="pill"><b>560 MB</b> peak working set</span>
+        <span class="pill">Intel i3-10100 · 15.8 GB RAM · CPU only</span>
+        <span class="pill warn">Texture output visibly corrupted</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT IT DOES -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">What OpenMVS does</p>
+        <h2>From camera poses to a textured mesh, in five CLI stages</h2>
+        <p>OpenMVS is an open-source multi-view stereo library. Starting from COLMAP camera poses and a sparse point cloud, its modules densify depth maps into a point cloud, cut a surface mesh, refine it against the photos, and pack a texture atlas. It does not estimate cameras and does not isolate an object on its own.</p>
+      </div>
+      <div class="flow">
+        <div class="step"><div class="n">01 / IMPORT</div><h3>InterfaceCOLMAP</h3><p>Reads the COLMAP sparse model (cameras, images, 8,192 points) and writes an OpenMVS scene.</p></div>
+        <div class="step"><div class="n">02 / DENSE</div><h3>DensifyPointCloud</h3><p>Patch-match depth maps for all 47 views, with optional mask path, then fuses them into a dense PLY.</p></div>
+        <div class="step"><div class="n">03 / SURFACE</div><h3>ReconstructMesh</h3><p>Delaunay tetrahedralisation + graph cut turns the dense point cloud into a triangle mesh.</p></div>
+        <div class="step"><div class="n">04 / REFINE</div><h3>RefineMesh</h3><p>Cleans and subdivides the input mesh, then photo-consistency refinement on the CPU.</p></div>
+        <div class="step"><div class="n">05 / TEXTURE</div><h3>TextureMesh</h3><p>Assigns a view per face, packs patches into an atlas, and exports OBJ + MTL + JPG.</p></div>
+      </div>
+      <div class="note-row">
+        <span style="color:var(--muted);font-size:13.5px">Source, docs and binary: official OpenMVS GitHub repository and wiki.</span>
+        <div class="linkrow">
+          <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">Repository ↗</a>
+          <a href="https://github.com/cdcseacave/openMVS/wiki/Building" target="_blank" rel="noopener">Building ↗</a>
+          <a href="https://github.com/cdcseacave/openMVS/wiki/Modules" target="_blank" rel="noopener">Modules ↗</a>
+          <a href="https://github.com/cdcseacave/openMVS/blob/develop/COPYRIGHT.md" target="_blank" rel="noopener">License (AGPL-3.0) ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Results · templeRing</p>
+        <h2>One mesh, two ways of looking at it</h2>
+        <p>The primary result is the <b>masked run</b>: the scene's existing segmentation masks were passed to OpenMVS so that only the temple contributes to the reconstruction. Drag to orbit, scroll or pinch to zoom. Models are auto-framed by the viewer.</p>
+      </div>
+      <div class="grid g2">
+        <article class="card viewer-card">
+          <div class="viewer-head">
+            <div>
+              <h3>OpenMVS masked — textured output</h3>
+              <p>Rendered straight from <code>templeRing_masked.glb</code></p>
+            </div>
+            <span class="tag bad">Texture defective</span>
+          </div>
+          <div class="viewer-shell">
+            <model-viewer src="./models/templeRing_masked.glb"
+              camera-controls touch-action="pan-y"
+              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
+              shadow-intensity="0" exposure="1.2" environment-image="neutral"
+              interaction-prompt="none"
+              alt="OpenMVS masked textured mesh of templeRing, appearing mostly black with coloured artifacts"></model-viewer>
+          </div>
+          <div class="viewer-foot">
+            The geometry is the temple, but the generated atlas is mostly black with large unused orange areas and saturated red/green/blue patches. The model is shown as produced, without repainting.
+            <div class="facts">
+              <span class="fact"><b>20,213</b> faces</span>
+              <span class="fact"><b>13,760</b> vertices in GLB</span>
+              <span class="fact"><b>716 KB</b> GLB</span>
+              <span class="fact"><b>1024×1024</b> WebP atlas</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card viewer-card">
+          <div class="viewer-head">
+            <div>
+              <h3>OpenMVS masked — clay geometry view</h3>
+              <p>Same refined PLY, neutral material added only for viewing</p>
+            </div>
+            <span class="tag note">Viewer aid</span>
+          </div>
+          <div class="viewer-shell">
+            <model-viewer src="./models/templeRing_masked_clay.glb"
+              camera-controls touch-action="pan-y"
+              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
+              shadow-intensity="0" exposure="0.95" environment-image="neutral"
+              interaction-prompt="none"
+              alt="OpenMVS masked geometry rendered in neutral clay material: a temple model with three horizontal bars and two openings"></model-viewer>
+          </div>
+          <div class="viewer-foot">
+            This is <b>not</b> an OpenMVS texture. It replaces the broken atlas with a plain grey material so the reconstructed surface can be judged on its own. The temple silhouette, three bars and two openings are recognisable; detail is softer than the baseline.
+            <div class="facts">
+              <span class="fact"><b>20,213</b> faces</span>
+              <span class="fact"><b>10,132</b> vertices in PLY</span>
+              <span class="fact"><b>366 KB</b> GLB</span>
+              <span class="fact">extents 0.911 × 0.672 × 0.530</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="callout amber" style="margin-top:14px">Read this first: the textured card is the actual OpenMVS deliverable, and it is visibly unusable as a final asset. The clay card exists only to make the geometry inspectable. Full failure log is in the project README and summarised under <a href="#gaps">Known gaps</a>.</div>
+    </div>
+  </section>
+
+  <!-- BASELINE COMPARISON -->
+  <section id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Baseline comparison · same 47 views</p>
+        <h2>Side by side with the existing pipeline</h2>
+        <p>Left: this OpenMVS run (masked, actual texture). Right: the web-optimised copy of the existing pipeline's <code>object_display.glb</code> supplied by the shared showcase assets. Each viewer auto-frames its own model, so on-screen size is normalised and is not a geometric measurement.</p>
+      </div>
+      <div class="grid g2">
+        <article class="card viewer-card">
+          <div class="viewer-head">
+            <div><h3>OpenMVS v2.4.0 · masked</h3><p>Classical MVS chain · CPU prebuilt</p></div>
+            <span class="tag bad">Texture defective</span>
+          </div>
+          <div class="viewer-shell">
+            <model-viewer src="./models/templeRing_masked.glb"
+              camera-controls touch-action="pan-y"
+              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
+              shadow-intensity="0" exposure="1.2" environment-image="neutral"
+              interaction-prompt="none"
+              alt="OpenMVS masked result, left side of baseline comparison"></model-viewer>
+          </div>
+          <div class="viewer-foot">
+            <div class="facts">
+              <span class="fact"><b>20,213</b> faces</span>
+              <span class="fact"><b>716,468 B</b> web GLB</span>
+              <span class="fact"><b>846.6 s</b> MVS chain</span>
+              <span class="fact"><b>560.0 MB</b> peak RAM</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card viewer-card">
+          <div class="viewer-head">
+            <div><h3>Existing pipeline · baseline</h3><p>Shared web-optimised copy of <code>object_display.glb</code></p></div>
+            <span class="tag ok">Reference baseline</span>
+          </div>
+          <div class="viewer-shell">
+            <model-viewer src="./models/baseline/templeRing.glb"
+              camera-controls touch-action="pan-y"
+              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
+              shadow-intensity="0" exposure="1.15" environment-image="neutral"
+              interaction-prompt="none"
+              alt="Existing pipeline baseline reconstruction of the temple, evenly coloured and complete"></model-viewer>
+          </div>
+          <div class="viewer-foot">
+            Shared baseline encoding is <b>vertex colour (COLOR_0), no texture</b>. The source <code>object_display.glb</code> is 61.9 MB / 819,427 faces; the shared copy decimates it to 64,979 faces and 1.95 MB for the web.
+            <div class="facts">
+              <span class="fact"><b>64,979</b> faces</span>
+              <span class="fact"><b>1,952,752 B</b> web GLB</span>
+              <span class="fact">extents 0.943 × 0.679 × 0.538</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="compare">
+        <div class="card card-pad">
+          <h3>Comparable facts</h3>
+          <ul class="list">
+            <li><b>Faces:</b> OpenMVS masked 20,213 vs shared baseline 64,979 (baseline source 819,427). OpenMVS is ~3.2× lighter than the web baseline copy.</li>
+            <li><b>File size:</b> 716,468 B vs 1,952,752 B web GLB (baseline source 61,913,056 B). OpenMVS is ~2.7× smaller than the web baseline copy.</li>
+            <li><b>Bounding extents:</b> 0.911 × 0.672 × 0.530 vs 0.943 × 0.679 × 0.538. Similar after masking; this is a <i>proxy sanity check only</i>, not accuracy.</li>
+            <li><b>Texture:</b> OpenMVS emits a 1024×1024 atlas, but it is corrupted and renders mostly black. The shared baseline is vertex-coloured; its source has a texture atlas.</li>
+            <li><b>Runtime is not a like-for-like comparison:</b> OpenMVS figures cover InterfaceCOLMAP → TextureMesh only (COLMAP SfM and masks were upstream). Baseline metadata comes from an export-only build (<code>evaluation.json</code>: “no reconstruction stage ran”).</li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h3>Proxy visual notes <span style="font-weight:400;color:var(--muted);font-size:13px">(not geometric accuracy)</span></h3>
+          <ul class="list neg">
+            <li><b>OpenMVS textured:</b> unreadable. Mostly black surface, a few beige slivers, isolated red/green/blue blobs and thin orange seams.</li>
+            <li><b>OpenMVS clay:</b> recognisable temple silhouette with three horizontal bars and two openings; coarser, smoother surface; fine architectural relief is weak.</li>
+            <li><b>Baseline:</b> clearly readable, evenly coloured temple with the same openings and visible surface detail; consistent appearance all around.</li>
+          </ul>
+          <p class="table-note">These are observations from rendered views on 2026-12-19. No ground-truth mesh, Chamfer distance, PSNR or SSIM was computed, so no accuracy claim is made in either direction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABLATION -->
+  <section id="ablation">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Ablation · why masks matter</p>
+        <h2>The same chain without masks</h2>
+        <p>The first complete run passed the raw images with no masks. It finished cleanly (exit 0) but reconstructed a large background shell around the temple, and its texture was also broken. It is kept here as evidence, not as a recommended result.</p>
+      </div>
+      <div class="grid g2">
+        <article class="card viewer-card">
+          <div class="viewer-head">
+            <div><h3>Unmasked run — textured output</h3><p>Default TextureMesh flags · 36,699 faces</p></div>
+            <span class="tag bad">Not usable</span>
+          </div>
+          <div class="viewer-shell">
+            <model-viewer src="./models/templeRing_unmasked_default.glb"
+              camera-controls touch-action="pan-y"
+              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
+              shadow-intensity="0" exposure="1.2" environment-image="neutral"
+              interaction-prompt="none"
+              alt="Unmasked OpenMVS run showing a large dark background shell around the temple"></model-viewer>
+          </div>
+          <div class="viewer-foot">
+            The dark shell is reconstructed backdrop/background, not the target object. Its extents are 1.052 × 1.444 × 2.187 versus 0.911 × 0.672 × 0.530 with masks.
+            <div class="facts">
+              <span class="fact"><b>36,699</b> faces</span>
+              <span class="fact"><b>24,970</b> vertices in GLB</span>
+              <span class="fact"><b>1,090,944 B</b> GLB</span>
+              <span class="fact"><b>1.09 MB</b> · 1024×1024 WebP</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="card">
+          <div class="viewer-head" style="padding-bottom:4px">
+            <div><h3>What the masked atlas actually looks like</h3><p>OpenMVS output <code>templeRing_masked_material_00_map_Kd.jpg</code>, shown at 512 px</p></div>
+            <span class="tag bad">Broken atlas</span>
+          </div>
+          <div class="atlas">
+            <a href="./assets/atlas_masked_full.jpg" target="_blank" rel="noopener" title="Open full-size atlas JPG in a new tab"><img src="./assets/atlas_masked_512.jpg" alt="OpenMVS masked texture atlas: fragmented beige patches, large black regions, flat orange unused area and saturated blue, red and green blobs"></a>
+            <div>
+              <p><b>Flat orange</b> (RGB 255,127,27) is OpenMVS's empty-colour fill. In the masked run it covers most of the 1024×1024 atlas; the packed region is fragmented and much of it is black or saturated primary colours that do not exist in the gold-on-black input photos.</p>
+              <p><b>Unmasked default:</b> 714 patches were packed into a thin strip at the top of a 2048×2048 atlas (77.8% orange), visible in the unmasked viewer on the left.</p>
+              <p><b>Packing heuristic 0</b> fills the atlas area better, but the sampled content stays corrupted; the masked GLB uses that heuristic. Click the thumbnail for the 1024 px atlas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Stats · measured, not estimated</p>
+        <h2>Runtime, memory and output size</h2>
+        <p>Both complete runs used the same 47 input images, the same COLMAP sparse model, and the OpenMVS v2.4.0 Windows x64 CPU-only prebuilt. Runtimes are wall-clock around each process; peak memory is OpenMVS's own <code>PeakWorkingSetSize</code>, cross-checked by 250 ms process polling.</p>
+      </div>
+
+      <div class="tiles" style="margin-bottom:22px">
+        <div class="tile"><div class="k">Primary result</div><div class="v">20,213 <small>faces</small></div><div class="s">10,132 vertices in refined PLY · masked run</div></div>
+        <div class="tile"><div class="k">MVS chain runtime</div><div class="v">846.6 <small>s</small></div><div class="s">14 min 07 s · InterfaceCOLMAP → TextureMesh</div></div>
+        <div class="tile"><div class="k">Peak working set</div><div class="v">560.0 <small>MB</small></div><div class="s">RefineMesh, masked run</div></div>
+        <div class="tile"><div class="k">Web asset</div><div class="v">716 <small>KB</small></div><div class="s">GLB · 1024² WebP atlas · no extra decimation</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Key arguments (masked run)</th>
+              <th class="num">Unmasked time</th>
+              <th class="num">Unmasked peak WS</th>
+              <th class="num">Masked time</th>
+              <th class="num">Masked peak WS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>InterfaceCOLMAP</b></td>
+              <td><code>-i colmap_in -o scene.mvs --image-folder images</code></td>
+              <td class="num">1.95 s<sup>†</sup></td><td class="num">7.6 MB</td>
+              <td class="num">1.95 s<sup>†</sup></td><td class="num">7.6 MB</td>
+            </tr>
+            <tr>
+              <td><b>DensifyPointCloud</b></td>
+              <td><code>-o dense_masked.ply -m masks_omvs --ignore-mask-label 0 --resolution-level 1</code></td>
+              <td class="num">509.23 s</td><td class="num">398.5 MB</td>
+              <td class="num">227.06 s</td><td class="num">368.6 MB</td>
+            </tr>
+            <tr>
+              <td><b>ReconstructMesh</b></td>
+              <td><code>-i dense_masked.mvs -p dense_masked.ply -o mesh_masked.ply</code></td>
+              <td class="num">38.67 s</td><td class="num">345.5 MB</td>
+              <td class="num">13.62 s</td><td class="num">171.6 MB</td>
+            </tr>
+            <tr>
+              <td><b>RefineMesh</b></td>
+              <td><code>-i dense_masked.mvs -m mesh_masked.ply -o mesh_masked_refined.ply</code></td>
+              <td class="num">282.19 s</td><td class="num">568.8 MB</td>
+              <td class="num">590.67 s</td><td class="num">560.0 MB</td>
+            </tr>
+            <tr>
+              <td><b>TextureMesh</b></td>
+              <td><code>-m mesh_masked_refined.ply -o templeRing_masked.obj --max-texture-size 2048 --ignore-mask-label 0 --patch-packing-heuristic 0</code></td>
+              <td class="num">15.03 s</td><td class="num">120.8 MB</td>
+              <td class="num">13.27 s</td><td class="num">106.9 MB</td>
+            </tr>
+            <tr class="total">
+              <td>Total</td>
+              <td>MVS chain on existing COLMAP sparse model</td>
+              <td class="num">847.1 s</td><td class="num">568.8 MB</td>
+              <td class="num">846.6 s</td><td class="num">560.0 MB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><sup>†</sup> InterfaceCOLMAP was run once and shared by both paths; 1.95 s is the export duration stated in its log (wall clock including startup was about 4 s), peak 7.59 MB. Totals = InterfaceCOLMAP export time + the four wall-clock stage times. Other stages were also run through <code>scripts\run_stage.ps1</code>, which records exact commands in <code>logs\*.json</code>.</p>
+
+      <div class="grid g2" style="margin-top:22px">
+        <div class="card card-pad">
+          <h3>Pipeline facts</h3>
+          <ul class="list">
+            <li><b>Input:</b> templeRing, 47/47 views registered, 640×480 PNG, 8,192 sparse points (COLMAP 4.2.1 sparse model; mean reprojection error 0.431 px per upstream <code>cameras/report.json</code>).</li>
+            <li><b>Camera fix:</b> source model is OPENCV with distortion k1=k2=p1=p2=0. InterfaceCOLMAP v2.4.0 rejects OPENCV, so <code>cameras.bin</code> was rewritten as PINHOLE keeping fx=1777.05, fy=1530.49, cx=320, cy=240 exactly.</li>
+            <li><b>Masks (masked run):</b> the scene's existing 47 binary segmentation masks (0/255, mean foreground ≈ 23.7%) copied as <code>masks_omvs/&lt;name&gt;.mask.png</code>; label 0 ignored. Masks were produced upstream, not by this showcase.</li>
+            <li><b>Densify fusion:</b> unmasked 363,456 points from 3,972,815 depths (9%); masked 213,377 from 2,050,226 depths (10%). The masked log warns the depth-map cache needed 1,319 MB but only 1,129 MB was available; it still completed.</li>
+            <li><b>RefineMesh cleaning:</b> masked input 65,690 v / 131,343 f was cleaned to 12,331 v / 24,625 f, then 10,121 v / 20,191 f before refinement, ending at 10,132 v / 20,213 f. Unmasked: 119,542 v / 239,015 f → 18,438 v / 36,699 f.</li>
+            <li><b>Web conversion:</b> OpenMVS OBJ → single-file GLB with a custom converter (V flipped to glTF convention, double-sided, smooth normals), then shared <code>gltf-transform</code> tooling welded vertices, recomputed normals, resized the atlas to 1024 px and encoded WebP. Geometry face count unchanged.</li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h3>Hardware, versions &amp; binary provenance</h3>
+          <ul class="list">
+            <li><b>Machine:</b> Windows 10 x64; Intel Core i3-10100 @ 3.60 GHz (4 cores / 8 threads); 15.80 GB RAM; NVIDIA GTX 1650 SUPER 4 GB (not used by the final CPU-only chain).</li>
+            <li><b>OpenMVS:</b> v2.4.0 x64, build date 2026-01-20 00:13:37, archive <code>OpenMVS_Windows_x64.zip</code> (22,363,227 B) from the official v2.4.0 GitHub release.</li>
+            <li><b>Archive SHA-256:</b> <code>0c31660c15c9ebc4c106873cf67564d9570d404aef7a6403451da1b6178b2167</code></li>
+            <li><b>COLMAP (read-only sparse + import checks):</b> 4.2.1, commit bd1fcf6. <b>Python:</b> 3.12.10 (numpy, Pillow). <b>Node:</b> 24 with gltf-transform + sharp from shared tooling.</li>
+            <li><b>v2.3.0 test:</b> release 7z (10,676,896 B) was tried for texturing only; its TextureMesh initialized CUDA and then crashed on save with exit <code>-1073741819</code> (<code>0xC0000005</code>). Not used.</li>
+            <li><b>v2.4.0 CUDA build test:</b> archive (11,334,115 B) ran TextureMesh on the unmasked scene (CUDA device initialized), but produced the same corrupted atlas pattern; the CPU-only build remains the final run.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAPS -->
+  <section id="gaps">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Known gaps / notes</p>
+        <h2>What did not work, and what is not claimed</h2>
+        <p>Everything below is recorded from the actual run logs in the project directory. Nothing here is inferred as a success.</p>
+      </div>
+      <div class="gaps">
+        <div class="gap">
+          <h3><span class="dot"></span>TextureMesh output is corrupted (unresolved)</h3>
+          <p>The primary masked run exits 0 and saves a 1024×1024 JPG atlas (412 patches), but the atlas is mostly empty orange, black, and saturated primary-colour blobs, and the UV-mapped render is nearly black. The unmasked run shows the same corruption.</p>
+          <p>Mitigations tried without fixing the sampled content: default flags; <code>--max-texture-size 2048</code>; <code>--patch-packing-heuristic 0</code>, <code>100</code>; <code>--texture-size-multiple 1024</code>; single thread; PNG inputs re-encoded to JPEG and COLMAP sparse imported from TXT; v2.3.0 and v2.4.0 CUDA binaries. Heuristic 0 fixed atlas packing coverage but not the corrupted pixels. Root cause remains unidentified.</p>
+        </div>
+        <div class="gap warn">
+          <h3><span class="dot"></span>Object isolation depends on upstream masks</h3>
+          <p>Without masks, OpenMVS reconstructs the backdrop as a large shell around the temple (extents 1.052 × 1.444 × 2.187; 36,699 faces after refinement). The masked run brings extents to 0.911 × 0.672 × 0.530, close to the baseline. The masks come from the read-only scene's SAM2 segmentation stage; this showcase did not generate or tune them.</p>
+        </div>
+        <div class="gap warn">
+          <h3><span class="dot"></span>Camera model had to be rewritten; sparse model is upstream</h3>
+          <p>InterfaceCOLMAP v2.4.0 failed with <code>error: no valid cameras (make sure they are in PINHOLE model)</code> on the original OPENCV camera. Because all distortion parameters were exactly zero, rewriting it to PINHOLE loses nothing and keeps fx=1777.051, fy=1530.493 (non-square pixels). No SfM was rerun here.</p>
+        </div>
+        <div class="gap warn">
+          <h3><span class="dot"></span>Densify fusion is low and one memory warning occurred</h3>
+          <p>Only 10% of masked depths (213,377 of 2,050,226) and 9% of unmasked depths (363,456 of 3,972,815) fused into the dense cloud. The masked log contains <code>warning: not enough memory to cache depth-maps (1319MB needed, 1129MB available)</code>, observed while other processes shared the machine; the stage still finished.</p>
+        </div>
+        <div class="gap info">
+          <h3><span class="dot"></span>RefineMesh changed topology on its own</h3>
+          <p>With default options, RefineMesh's cleaning step cut the masked mesh from 131,343 to 20,213 faces (and unmasked from 239,015 to 36,699) before refinement. No extra decimation was applied when making the web GLB: it contains all refined faces.</p>
+        </div>
+        <div class="gap info">
+          <h3><span class="dot"></span>No accuracy metrics and no raw photos published</h3>
+          <p>No ground-truth mesh exists for this scene here, so no Chamfer distance, accuracy/completeness score, PSNR or SSIM is reported. Extents and face counts are structural proxies; visual notes are explicitly not geometric accuracy. Only derived meshes, one generated atlas and page screenshots are hosted — never the input photos. All processing was local.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>OpenMVS on templeRing</b> · Thesis showcase · recorded 2026-12-19 · <a href="#top">Back to top ↑</a></div>
+    <div>OpenMVS is developed by the OpenMVS project at <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a> and licensed AGPL-3.0. This page is an independent thesis showcase and is not affiliated with the OpenMVS project. Baseline model supplied by the shared showcase assets from the existing COLMAP reconstruction pipeline.</div>
+    <div>Viewer: local copy of Google <code>&lt;model-viewer&gt;</code> 0.8.2 · GLBs bundled locally · no trackers, no external requests except source links.</div>
+  </div>
+</footer>
+
+</body>
+</html>
