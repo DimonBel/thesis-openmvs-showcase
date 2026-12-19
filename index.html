@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenMVS on templeRing · Thesis Showcase</title>
-<meta name="description" content="CPU-only OpenMVS pipeline on templeRing: masked and unmasked runs, a fixed textured result from the OpenMVS develop build, clay geometry, baseline comparison and honest known gaps.">
+<title>OpenMVS across thesis scenes · Showcase</title>
+<meta name="description" content="OpenMVS fixed-pipeline reconstructions across the thesis scenes, side-by-side with existing baselines, with matrix, stats and known gaps.">
 <script type="module" src="./model-viewer.min.js"></script>
 <style>
   :root{
@@ -150,475 +150,451 @@
   footer{padding:34px 0 46px;color:var(--muted);font-size:13px}
   footer .wrap{display:flex;flex-direction:column;gap:8px}
   footer b{color:var(--soft)}
+
+  .tag.warn{border-color:rgba(228,182,111,.55);color:var(--sand-2)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 12px}
+  @media (max-width:820px){.pair{grid-template-columns:1fr}}
+  .mini{background:#111924;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .mini .viewer-head{padding:12px 14px 9px;margin:0}
+  .mini .viewer-head h4{margin:0 0 2px;font-size:15px}
+  .mini .viewer-head p{margin:0;color:var(--muted);font-size:12.5px}
+  .mini .viewer-shell{margin:0 10px;border-radius:10px;overflow:hidden;background:var(--viewer)}
+  .mini model-viewer{height:330px;background:var(--viewer);--poster-color:var(--viewer)}
+  .mini .viewer-foot{padding:10px 14px 12px;font-size:12.5px;color:var(--muted)}
+  .scene-card{margin-bottom:18px;scroll-margin-top:74px}
+  .scene-meta{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 16px}
+  .scene-missing{padding:0 20px 20px;color:var(--muted);font-size:14px}
+  .scene-missing b{color:var(--soft)}
+  table.matrix{min-width:1040px;font-size:13px}
+  table.matrix th,table.matrix td{padding:10px 12px}
+  .yes{color:#a9eab8;font-weight:700}.no{color:#ffc0b6;font-weight:700}.skip{color:var(--sand-2);font-weight:700}
+  .small{font-size:12.5px;color:var(--muted)}
+  .hero.small h1{font-size:clamp(36px,5.5vw,66px)}
 </style>
 </head>
 <body>
-
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><b>OpenMVS</b> · templeRing</a>
+    <a class="brand" href="./index.html"><b>OpenMVS</b> · thesis scenes</a>
     <nav class="navlinks" aria-label="Page sections">
-      <a href="#results">Results</a>
-      <a href="#compare">Baseline</a>
-      <a href="#fix">Why it broke</a>
-      <a href="#ablation">Ablation</a>
-      <a href="#stats">Stats</a>
+      <a href="#matrix">Matrix</a>
+      <a href="#scenes">Scenes</a>
+      <a href="./templeRing.html">templeRing deep-dive</a>
       <a href="#gaps">Gaps</a>
       <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">Source ↗</a>
     </nav>
   </div>
 </header>
-
 <main id="top">
-  <!-- HERO -->
-  <div class="hero">
+  <div class="hero small">
     <div class="wrap">
-      <p class="eyebrow">Thesis showcase · Classical MVS upgrade path</p>
-      <h1>OpenMVS on <span>templeRing</span></h1>
-      <p class="lede">A full, local, <strong>CPU-only OpenMVS chain</strong> on 47 registered views of the Temple of the Masks. The released v2.4.0 prebuilt reconstructed the temple but produced corrupted textures. A bounded follow-up with the official <strong>develop CI build (663dfe4)</strong> fixed texturing: <strong>clean gold texture, 20,213 faces, 647 kB / 632 KiB web GLB</strong>.</p>
+      <p class="eyebrow">Thesis showcase · classical MVS across scenes</p>
+      <h1>OpenMVS across the <span>thesis scenes</span></h1>
+      <p class="lede">Every feasible scene from the thesis pushed through one OpenMVS chain — <strong>geometry on the v2.4.0 prebuilt, texturing fixed with the official develop CI build 663dfe4</strong> — and compared side-by-side with each existing baseline. <strong>10 of 12 scenes completed with fixed OpenMVS textures · 0 failed · 1 skipped/pending · 1 infeasible.</strong></p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          github.com/cdcseacave/openMVS
-        </a>
-        <a class="btn" href="https://github.com/cdcseacave/openMVS/wiki" target="_blank" rel="noopener">Documentation wiki ↗</a>
-        <a class="btn ghost" href="https://github.com/cdcseacave/openMVS/wiki/Usage" target="_blank" rel="noopener">Usage example ↗</a>
-        <a class="btn ghost" href="https://github.com/cdcseacave/openMVS/releases/tag/v2.4.0" target="_blank" rel="noopener">Release v2.4.0 ↗</a>
+        <a class="btn primary" href="./templeRing.html">templeRing deep-dive →</a>
+        <a class="btn" href="#matrix">Comparison matrix</a>
+        <a class="btn ghost" href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a>
+        <a class="btn ghost" href="https://github.com/DimonBel/thesis-openmvs-showcase" target="_blank" rel="noopener">Site repo ↗</a>
       </div>
-      <div class="pills" aria-label="Headline facts">
-        <span class="pill"><b>templeRing</b> · 47 views · 640×480</span>
-        <span class="pill"><b>20,213</b> faces · 647 kB / 632 KiB web GLB</span>
-        <span class="pill"><b>837.9 s</b> · geometry + fixed texture</span>
-        <span class="pill"><b>560 MB</b> peak working set</span>
-        <span class="pill">Intel i3-10100 · 15.8 GB RAM · CPU only</span>
-        <span class="pill ok">Texture fix verified on develop 663dfe4</span>
+      <div class="pills">
+        <span class="pill"><b>10 / 12</b> scenes completed</span>
+        <span class="pill"><b>v2.4.0</b> geometry + <b>develop 663dfe4</b> TextureMesh</span>
+        <span class="pill">CPU only · sequential batch · 76 min budget</span>
+        <span class="pill">PINHOLE rewrite · max-dim 480 work copies</span>
+        <span class="pill ok">No raw input photos hosted</span>
       </div>
     </div>
   </div>
 
-  <!-- WHAT IT DOES -->
-  <section id="about">
+  <section id="overview">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker">What OpenMVS does</p>
-        <h2>From camera poses to a textured mesh, in five CLI stages</h2>
-        <p>OpenMVS is an open-source multi-view stereo library. Starting from COLMAP camera poses and a sparse point cloud, its modules densify depth maps into a point cloud, cut a surface mesh, refine it against the photos, and pack a texture atlas. It does not estimate cameras and does not isolate an object on its own.</p>
+        <p class="kicker">Overview</p>
+        <h2>Same fixed pipeline, many scenes</h2>
+        <p>Geometry stages are OpenMVS v2.4.0 prebuilt (its TextureMesh is broken — see the <a href="./templeRing.html">templeRing deep-dive</a>); texturing and the interface import are the official develop build 663dfe49. High-resolution scenes are downscaled in the work copy to max dimension 480 to fit the budget; details are recorded in the matrix and <code>results.json</code>.</p>
       </div>
-      <div class="flow">
-        <div class="step"><div class="n">01 / IMPORT</div><h3>InterfaceCOLMAP</h3><p>Reads the COLMAP sparse model (cameras, images, 8,192 points) and writes an OpenMVS scene.</p></div>
-        <div class="step"><div class="n">02 / DENSE</div><h3>DensifyPointCloud</h3><p>Patch-match depth maps for all 47 views, with optional mask path, then fuses them into a dense PLY.</p></div>
-        <div class="step"><div class="n">03 / SURFACE</div><h3>ReconstructMesh</h3><p>Delaunay tetrahedralisation + graph cut turns the dense point cloud into a triangle mesh.</p></div>
-        <div class="step"><div class="n">04 / REFINE</div><h3>RefineMesh</h3><p>Cleans and subdivides the input mesh, then photo-consistency refinement on the CPU.</p></div>
-        <div class="step"><div class="n">05 / TEXTURE</div><h3>TextureMesh</h3><p>Assigns a view per face, packs patches into an atlas, and exports the textured mesh.</p></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Completed</div><div class="v">10 <small>scenes</small></div><div class="s">fixed textured OpenMVS GLB + baseline</div></div>
+        <div class="tile"><div class="k">Failed / skipped</div><div class="v">0 <small>failed</small> · 1 <small>skipped</small></div><div class="s">budget or stage timeout; never presented as complete</div></div>
+        <div class="tile"><div class="k">Infeasible</div><div class="v">1 <small>scene</small></div><div class="s">fine_flower: no COLMAP sparse model (0/60 poses)</div></div>
+        <div class="tile"><div class="k">Fixed texturing</div><div class="v">2.7–6 <small>s</small></div><div class="s">develop 663dfe4 TextureMesh per scene (see matrix)</div></div>
       </div>
-      <div class="note-row">
-        <span style="color:var(--muted);font-size:13.5px">Source, docs, releases and CI artifacts: official OpenMVS GitHub repository.</span>
-        <div class="linkrow">
-          <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">Repository ↗</a>
-          <a href="https://github.com/cdcseacave/openMVS/wiki/Building" target="_blank" rel="noopener">Building ↗</a>
-          <a href="https://github.com/cdcseacave/openMVS/wiki/Modules" target="_blank" rel="noopener">Modules ↗</a>
-          <a href="https://github.com/cdcseacave/openMVS/actions/runs/49006569252" target="_blank" rel="noopener">CI build run ↗</a>
-          <a href="https://github.com/cdcseacave/openMVS/blob/develop/COPYRIGHT.md" target="_blank" rel="noopener">License (AGPL-3.0) ↗</a>
-        </div>
-      </div>
+      <div class="callout amber" style="margin-top:16px">Scope note: these are visual comparisons with reduced-resolution OpenMVS work copies and tuned RefineMesh settings, not accuracy benchmarks. Baselines are web-optimised copies of the existing pipeline outputs (shared assets or optimised here with the shared gltf-transform tool). Per-scene outcomes and exact numbers are in the matrix, <code>results.json</code> (<code>scenes</code> list) and <code>README.md</code>.</div>
     </div>
   </section>
 
-  <!-- RESULTS -->
-  <section id="results">
+  <section id="matrix">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker">Results · templeRing</p>
-        <h2>Textured result after the follow-up fix</h2>
-        <p>The primary model is the <b>masked OpenMVS mesh</b> textured by the official OpenMVS <b>develop CI build 663dfe4</b> (Dec 12, 2026). Geometry was produced by the v2.4.0 release stages; texturing was re-run on the same refined PLY and COLMAP scene. Drag to orbit, scroll or pinch to zoom.</p>
+        <p class="kicker">Comparison matrix</p>
+        <h2>Scene-by-scene outcome</h2>
+        <p>Views = registered / available in the scene folder. Runtime is the sum of measured MVS stages in the batch (import, densify, reconstruct, refine, dev import, dev texture); "—" means no run or no record. Baseline faces are the web GLB copy used on this page.</p>
       </div>
-      <div class="grid g2">
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div>
-              <h3>OpenMVS masked — fixed textured output</h3>
-              <p>Rendered from <code>templeRing_fixed.glb</code> · OpenMVS develop 663dfe4 texture</p>
-            </div>
-            <span class="tag ok">Fixed · clean texture</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/templeRing_fixed.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="1.2" environment-image="neutral"
-              interaction-prompt="none"
-              alt="OpenMVS masked templeRing reconstruction with clean gold texture, reconstructed by OpenMVS v2.4.0 geometry stages and textured with the develop build"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            Clean gold/stone texture across the temple: three horizontal bars, two openings, both side walls. The surface is smoother and less detailed than the baseline, and three tiny orange unmapped spots remain: two near the lower-left bar/opening and one at the bottom tip of the front-right pillar. Shown exactly as exported, no repainting.
-            <div class="facts">
-              <span class="fact"><b>20,213</b> faces</span>
-              <span class="fact"><b>13,722</b> vertices in GLB</span>
-              <span class="fact"><b>647,264 B</b> GLB · 647 kB / 632 KiB</span>
-              <span class="fact"><b>512×1024</b> WebP atlas</span>
-              <span class="fact">texture pass <b>2.70 s</b></span>
-            </div>
-          </div>
-        </article>
-
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div>
-              <h3>OpenMVS masked — clay geometry view</h3>
-              <p>Same refined PLY, neutral material added only for viewing</p>
-            </div>
-            <span class="tag note">Viewer aid</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/templeRing_masked_clay.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="0.95" environment-image="neutral"
-              interaction-prompt="none"
-              alt="OpenMVS masked geometry rendered in neutral clay material: a temple model with three horizontal bars and two openings"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            This is <b>not</b> an OpenMVS texture. It replaces the atlas with a plain grey material so the surface can be judged on its own: recognisable temple silhouette and openings, with rounded, softer geometry than the baseline.
-            <div class="facts">
-              <span class="fact"><b>20,213</b> faces</span>
-              <span class="fact"><b>10,132</b> vertices in PLY</span>
-              <span class="fact"><b>365,612 B</b> GLB</span>
-              <span class="fact">extents 0.911 × 0.672 × 0.530</span>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="callout ok" style="margin-top:14px"><b>What changed:</b> the released v2.4.0 binaries produced flat-orange, black and primary-colour garbage atlases. The official OpenMVS develop artifact <code>OpenMVS_Windows_Release_x64</code> (commit <code>663dfe49</code>, built Dec 12 2026) generated a coherent 512×1024 atlas from the same 47 PNGs and masks in 2.70 s. The old v2.4.0 output is preserved unchanged below as evidence.</div>
-    </div>
-  </section>
-
-  <!-- BASELINE COMPARISON -->
-  <section id="compare">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Baseline comparison · same 47 views</p>
-        <h2>Side by side with the existing pipeline</h2>
-        <p>Left: fixed OpenMVS result (masked, OpenMVS develop texture). Right: the web-optimised copy of the existing pipeline's <code>object_display.glb</code> supplied by the shared showcase assets. Each viewer auto-frames its own model, so on-screen size is normalised and is not a geometric measurement.</p>
-      </div>
-      <div class="grid g2">
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div><h3>OpenMVS · masked · fixed texture</h3><p>Geometry v2.4.0 + TextureMesh develop 663dfe4</p></div>
-            <span class="tag ok">Textured</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/templeRing_fixed.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="1.2" environment-image="neutral"
-              interaction-prompt="none"
-              alt="OpenMVS masked fixed textured result, left side of baseline comparison"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            <div class="facts">
-              <span class="fact"><b>20,213</b> faces</span>
-              <span class="fact"><b>647,264 B</b> web GLB</span>
-              <span class="fact"><b>837.9 s</b> combined chain</span>
-              <span class="fact"><b>560.0 MB</b> peak RAM</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div><h3>Existing pipeline · baseline</h3><p>Shared web-optimised copy of <code>object_display.glb</code></p></div>
-            <span class="tag note">Reference baseline</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/baseline/templeRing.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="1.15" environment-image="neutral"
-              interaction-prompt="none"
-              alt="Existing pipeline baseline reconstruction of the temple, evenly coloured and complete"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            Shared baseline encoding is <b>vertex colour (COLOR_0), no texture</b>. The source <code>object_display.glb</code> is 61.9 MB / 819,427 faces; the shared copy is reduced to 64,979 faces and 1.95 MB for the web.
-            <div class="facts">
-              <span class="fact"><b>64,979</b> faces</span>
-              <span class="fact"><b>1,952,752 B</b> web GLB</span>
-              <span class="fact">extents 0.943 × 0.679 × 0.538</span>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <div class="compare">
-        <div class="card card-pad">
-          <h3>Comparable facts</h3>
-          <ul class="list pos">
-            <li><b>Faces:</b> OpenMVS 20,213 vs shared baseline 64,979 (baseline source 819,427). OpenMVS has ~0.31× the web baseline faces.</li>
-            <li><b>File size:</b> 647,264 B vs 1,952,752 B web GLB (baseline source 61,913,056 B). OpenMVS is ~3.0× smaller than the web baseline copy.</li>
-            <li><b>Vertices:</b> 13,722 in the OpenMVS GLB (10,132 in the refined PLY) vs 32,551 in the shared baseline. Vertex counts depend on UV seams and export format.</li>
-            <li><b>Bounding extents:</b> 0.911 × 0.672 × 0.530 vs 0.943 × 0.679 × 0.538. Similar; this is a <i>proxy sanity check only</i>, not accuracy.</li>
-            <li><b>Texture:</b> OpenMVS now emits a real 512×1024 texture atlas (377 patches, WebP in GLB). The shared baseline is vertex-coloured; its source <code>object_display.glb</code> carries an atlas.</li>
-            <li><b>Runtime is not a like-for-like comparison:</b> OpenMVS 837.9 s covers geometry stages on the existing COLMAP sparse model plus the fixed texturing pass (COLMAP SfM and masks were upstream). Baseline metadata comes from an export-only build (<code>evaluation.json</code>: “no reconstruction stage ran”).</li>
-          </ul>
-        </div>
-        <div class="card card-pad">
-          <h3>Proxy visual notes <span style="font-weight:400;color:var(--muted);font-size:13px">(not geometric accuracy)</span></h3>
-          <ul class="list">
-            <li><b>OpenMVS fixed:</b> clearly readable golden temple with three horizontal bars and two openings; surface texture is sharp and continuous, with three tiny orange unmapped spots (two near the lower-left bar/opening and one at the bottom tip of the front-right pillar).</li>
-            <li><b>OpenMVS fixed:</b> geometry is smoother and more rounded than the baseline; fine stone relief and chipped edges are softened or missing.</li>
-            <li><b>Baseline:</b> resolves more small surface detail and relief in the viewer, with the same silhouette and even vertex colour. This visual difference partly reflects its higher face count (64,979 web faces vs 20,213) and is not an accuracy measurement.</li>
-          </ul>
-          <p class="table-note">These are observations from rendered views on 2026-12-19. No ground-truth mesh, Chamfer distance, PSNR or SSIM was computed, so no accuracy claim is made in either direction.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FIX EXPLANATION -->
-  <section id="fix">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Why v2.4.0 failed · second attempt</p>
-        <h2>Released prebuilt vs develop CI build</h2>
-        <p>The released v2.4.0 binaries (build date 2026-01-20) produced corrupted atlases for the same data that a newer official build textures cleanly. Upstream issues <a href="https://github.com/cdcseacave/openMVS/issues/1257" target="_blank" rel="noopener">#1257</a> and <a href="https://github.com/cdcseacave/openMVS/issues/1258" target="_blank" rel="noopener">#1258</a> report the same “black textures / texture mesh anomaly” on 2.4.0, resolved on the develop branch; merged PR <a href="https://github.com/cdcseacave/openMVS/pull/1288" target="_blank" rel="noopener">#1288</a> also documents an inverted-mask bug in 2.4.0 <code>TextureMesh</code>.</p>
-      </div>
-      <div class="grid g2">
-        <div class="card">
-          <div class="viewer-head" style="padding-bottom:4px">
-            <div><h3>Released v2.4.0 — broken atlas</h3><p>Masked run, same refined mesh and images · 1024×1024 JPG, 412 patches, 13.27 s</p></div>
-            <span class="tag bad">Old release bug</span>
-          </div>
-          <div class="atlas">
-            <a href="./assets/atlas_masked_full.jpg" target="_blank" rel="noopener" title="Open full-size old atlas JPG"><img src="./assets/atlas_masked_512.jpg" alt="Old v2.4.0 masked texture atlas: black patches, large flat orange area and saturated blue, red and green blobs"></a>
-            <div>
-              <p><b>Flat orange</b> (RGB 255,127,27) is OpenMVS's empty-colour fill. The packed patches are black/gold fragments plus saturated primary-colour blobs that do not exist in the input photos.</p>
-              <p>The old model is still viewable below and unchanged at <code>models/templeRing_masked.glb</code>. Later upstream fixes (custom atlas packer, 2× face-view resolution, spatial patch grouping, mask-label and resolution-level fixes, halfmesh atlas migration) all landed after the v2.4.0 tag.</p>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="viewer-head" style="padding-bottom:4px">
-            <div><h3>Develop build 663dfe4 — fixed atlas</h3><p>Same refined mesh, scene and masks · 512×1024 PNG, 377 patches, 2.70 s</p></div>
-            <span class="tag ok">Clean texture</span>
-          </div>
-          <div class="atlas">
-            <a href="./assets/atlas_fixed_full.png" target="_blank" rel="noopener" title="Open full-size fixed atlas PNG"><img src="./assets/atlas_fixed_thumb.png" alt="Fixed develop-build OpenMVS texture atlas: about 85 percent packed with golden stone temple texture and a flat khaki unused bottom band"></a>
-            <div>
-              <p>The develop build packs 377 patches into a <b>512×1024</b> atlas: about <b>85% is packed with real temple texture</b>, the bottom ~15% is flat two-tone khaki fill (unused atlas space), and only ~0.02% of pixels are orange unmapped spots at silhouette edges.</p>
-              <p>The same 47 input PNGs and masks were used. The only change on the texturing stage was the binary: official GitHub Actions artifact <code>OpenMVS_Windows_Release_x64</code> (run 49006569252, commit 663dfe49, built 2026-12-12), plus importing the scene with that build's <code>InterfaceCOLMAP</code>.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="callout amber" style="margin-top:14px"><b>Scope of the fix:</b> the geometry stages (Densify, Reconstruct, Refine) were <b>not</b> re-run with the develop build. They remain the v2.4.0 results on the identical masked mesh. <code>InterfaceCOLMAP</code> (1.90 s) and <code>TextureMesh</code> (2.70 s) from develop 663dfe4 were run on the existing refined PLY and the same COLMAP poses; bounding extents stayed 0.9110 × 0.6723 × 0.5298.</div>
-    </div>
-  </section>
-
-  <!-- ABLATION -->
-  <section id="ablation">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Ablation · why masks matter</p>
-        <h2>The v2.4.0 chain without masks</h2>
-        <p>The first complete v2.4.0 run passed the raw images with no masks. It exited 0 but reconstructed a large background shell around the temple, and its v2.4.0 texture was corrupted too. It is kept as evidence of why the masked path is primary. The unmasked path was not re-run on the develop build.</p>
-      </div>
-      <div class="grid g2">
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div><h3>v2.4.0 unmasked — old textured output</h3><p>Default TextureMesh flags · 36,699 faces</p></div>
-            <span class="tag bad">Ablation only</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/templeRing_unmasked_default.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="1.2" environment-image="neutral"
-              interaction-prompt="none"
-              alt="Unmasked v2.4.0 OpenMVS run showing a large dark background shell with corrupted texture"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            The dark shell is reconstructed backdrop/background, not the target object. Its extents are 1.052 × 1.444 × 2.187 versus 0.911 × 0.672 × 0.530 with masks.
-            <div class="facts">
-              <span class="fact"><b>36,699</b> faces</span>
-              <span class="fact"><b>24,970</b> vertices in GLB</span>
-              <span class="fact"><b>1,090,944 B</b> GLB</span>
-              <span class="fact"><b>1.09 MB</b> · 1024² WebP</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="card viewer-card">
-          <div class="viewer-head">
-            <div><h3>v2.4.0 masked — previous broken model</h3><p>Original result, kept unchanged for comparison</p></div>
-            <span class="tag bad">Historical · broken</span>
-          </div>
-          <div class="viewer-shell">
-            <model-viewer src="./models/templeRing_masked.glb"
-              camera-controls touch-action="pan-y"
-              camera-orbit="30deg 70deg 120%" field-of-view="30deg"
-              shadow-intensity="0" exposure="1.2" environment-image="neutral"
-              interaction-prompt="none"
-              alt="Old v2.4.0 masked OpenMVS output: dark surface with red, green, blue and orange texture artifacts"></model-viewer>
-          </div>
-          <div class="viewer-foot">
-            This is what the released v2.4.0 prebuilt produced on the masked mesh (1024×1024 JPG atlas, 716,468 B GLB). It remains in <code>models/templeRing_masked.glb</code> and is superseded by <code>models/templeRing_fixed.glb</code>.
-            <div class="facts">
-              <span class="fact"><b>20,213</b> faces</span>
-              <span class="fact"><b>13,760</b> vertices in old GLB</span>
-              <span class="fact"><b>716,468 B</b> old GLB</span>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="callout bad" style="margin-top:14px">In the v2.4.0 release tests, PNG→JPEG conversion, COLMAP TXT import, square focal pixels, patch-packing heuristics 0/100, single-threaded texturing, mask disabling, v2.3.0 and the v2.4.0 CUDA build did not fix the output. The effective fix was the newer OpenMVS develop binary.</div>
-    </div>
-  </section>
-
-  <!-- STATS -->
-  <section id="stats">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Stats · measured, not estimated</p>
-        <h2>Runtime, memory and output size</h2>
-        <p>Geometry stages ran on the v2.4.0 Windows x64 CPU-only prebuilt; the masking and COLMAP sparse model are shared. The fixed texturing pass ran on the official develop CI build 663dfe4 (Dec 12 2026), also CPU, using a fresh scene from that build's InterfaceCOLMAP and the existing refined PLY. Runtimes are wall-clock around each process; peak memory is OpenMVS's own <code>PeakWorkingSetSize</code>, cross-checked by 250 ms process polling.</p>
-      </div>
-
-      <div class="tiles" style="margin-bottom:22px">
-        <div class="tile"><div class="k">Primary result</div><div class="v">20,213 <small>faces</small></div><div class="s">10,132 vertices in refined PLY · texture from develop 663dfe4</div></div>
-        <div class="tile"><div class="k">Combined local runtime</div><div class="v">837.9 <small>s</small></div><div class="s">13 min 58 s · geometry v2.4.0 + fixed texturing pass</div></div>
-        <div class="tile"><div class="k">Peak working set</div><div class="v">560.0 <small>MB</small></div><div class="s">RefineMesh (v2.4.0); fixed TextureMesh used 94.0 MB</div></div>
-        <div class="tile"><div class="k">Web asset</div><div class="v">647 <small>kB / 632 KiB</small></div><div class="s">GLB · 512×1024 WebP atlas · no extra decimation</div></div>
-      </div>
-
       <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Stage / binary</th>
-              <th>Key arguments</th>
-              <th class="num">Wall time</th>
-              <th class="num">Peak WS</th>
-              <th>Outcome</th>
-            </tr>
-          </thead>
+        <table class="matrix">
+          <thead><tr><th>Scene</th><th>Views</th><th>OpenMVS fixed GLB</th><th>Baseline web GLB</th><th class="num">Runtime</th><th class="num">Peak WS</th><th>Status</th><th>Notes</th></tr></thead>
           <tbody>
-            <tr>
-              <td><b>InterfaceCOLMAP</b> · v2.4.0 prebuilt</td>
-              <td><code>-i colmap_in -o scene.mvs --image-folder images -v 2</code></td>
-              <td class="num">1.95 s<sup>†</sup></td><td class="num">7.6 MB</td>
-              <td>47 images, 8,192 points</td>
-            </tr>
-            <tr>
-              <td><b>DensifyPointCloud</b> · v2.4.0 prebuilt</td>
-              <td><code>-i scene.mvs -o dense_masked.ply -m masks_omvs --ignore-mask-label 0 --resolution-level 1 -v 2</code></td>
-              <td class="num">227.06 s</td><td class="num">368.6 MB</td>
-              <td>213,377 points; 10% of 2,050,226 depths; cache warning</td>
-            </tr>
-            <tr>
-              <td><b>ReconstructMesh</b> · v2.4.0 prebuilt</td>
-              <td><code>-i dense_masked.mvs -p dense_masked.ply -o mesh_masked.ply -v 2</code></td>
-              <td class="num">13.62 s</td><td class="num">171.6 MB</td>
-              <td>65,690 v / 131,343 f</td>
-            </tr>
-            <tr>
-              <td><b>RefineMesh</b> · v2.4.0 prebuilt</td>
-              <td><code>-i dense_masked.mvs -m mesh_masked.ply -o mesh_masked_refined.ply -v 2</code></td>
-              <td class="num">590.67 s</td><td class="num">560.0 MB</td>
-              <td>cleaned to 24,625 f → final 10,132 v / 20,213 f</td>
-            </tr>
-            <tr>
-              <td><b>InterfaceCOLMAP</b> · develop 663dfe4</td>
-              <td><code>-i colmap_dev -o scene_dev.mvs --image-folder images -v 2</code></td>
-              <td class="num">1.90 s</td><td class="num">15.6 MB</td>
-              <td>47 images, 8,192 points; PNGs + masks next to images</td>
-            </tr>
-            <tr>
-              <td><b>TextureMesh</b> · develop 663dfe4</td>
-              <td><code>-i scene_dev.mvs -m mesh_masked_refined.ply -o templeRing_dev_masked.obj --export-type obj --max-texture-size 2048 --ignore-mask-label 0 -v 2</code></td>
-              <td class="num">2.70 s</td><td class="num">94.0 MB</td>
-              <td><b>clean 512×1024 atlas</b>, 377 patches, 1 texture</td>
-            </tr>
-            <tr class="total">
-              <td>Combined chain (geometry + fixed texturing)</td>
-              <td>Existing refined geometry reused; dev texturing pass on top</td>
-              <td class="num">837.90 s</td><td class="num">560.0 MB</td>
-              <td>20,213 faces · textured GLB 647,264 B</td>
-            </tr>
+          <tr><td><a href="#scene-templeRing"><b>templeRing</b></a></td><td>47/47</td><td>20,213 faces · 647.3 kB</td><td>64,979 faces · 1,952,752 B</td><td class="num">837.9 s</td><td class="num">560.02 MB</td><td><span class="yes">completed</span></td><td class="small">Deep-dive page preserved; full first-attempt evidence</td></tr><tr><td><a href="#scene-fine_plant"><b>fine_plant</b></a></td><td>45/45</td><td>5,436 faces · 245.7 kB</td><td>45,122 faces · 1,683,068 B</td><td class="num">1099.2 s</td><td class="num">263.43 MB</td><td><span class="yes">completed</span></td><td class="small">Fine plant, 45 views at native 450x450.</td></tr><tr><td><a href="#scene-fine_octopus"><b>fine_octopus</b></a></td><td>51/51</td><td>10,109 faces · 416.9 kB</td><td>60,000 faces · 2,929,320 B</td><td class="num">587.3 s</td><td class="num">460.52 MB</td><td><span class="yes">completed</span></td><td class="small">Fine octopus, 51 views downscaled 600-&gt;480.</td></tr><tr><td><a href="#scene-templeSparse"><b>templeSparse</b></a></td><td>16/16</td><td>12,768 faces · 371.8 kB</td><td>49,514 faces · 1,253,768 B</td><td class="num">57.9 s</td><td class="num">158.22 MB</td><td><span class="yes">completed</span></td><td class="small">Temple sparse ring, 16 views downscaled 640x480-&gt;480x360; sparse/masks/baseline from templeSparseRing.</td></tr><tr><td><a href="#scene-dinoSparse"><b>dinoSparse</b></a></td><td>6/16</td><td>10,933 faces · 287.4 kB</td><td>49,249 faces · 1,207,420 B</td><td class="num">57.2 s</td><td class="num">106.57 MB</td><td><span class="yes">completed</span></td><td class="small">Dino sparse ring, 6 of 16 views registered (colmap_attempt1_sparse; sparse/0 empty).</td></tr><tr><td><a href="#scene-dinoRing"><b>dinoRing</b></a></td><td>24/48</td><td>18,790 faces · 545.3 kB</td><td>64,999 faces · 1,953,964 B</td><td class="num">164.9 s</td><td class="num">201.44 MB</td><td><span class="yes">completed</span></td><td class="small">Dino ring, 24 of 48 views registered (colmap_attempt2_sparse; sparse/0 empty; 783 sparse points).</td></tr><tr><td><a href="#scene-fine_fence"><b>fine_fence</b></a></td><td>32/53</td><td>11,671 faces · 474.1 kB</td><td>59,340 faces · 1,152,012 B</td><td class="num">128.1 s</td><td class="num">321.06 MB</td><td><span class="yes">completed</span></td><td class="small">Fine fence, 32 of 53 views registered (partial).</td></tr><tr><td><a href="#scene-bust"><b>bust</b></a></td><td>48/52</td><td>43,965 faces · 1,226,528 B</td><td>60,000 faces · 2,182,604 B</td><td class="num">284.8 s</td><td class="num">306.07 MB</td><td><span class="yes">completed</span></td><td class="small">Bust, 48 of 52 views registered; 1504x2256 downscaled to 320x480.</td></tr><tr><td><a href="#scene-fine_dino_skull"><b>fine_dino_skull</b></a></td><td>66/66</td><td>18,580 faces · 687.0 kB</td><td>59,026 faces · 1,368,544 B</td><td class="num">2508.3 s*</td><td class="num">573.55 MB</td><td><span class="yes">completed</span></td><td class="small">Fine dino skull, 66 views downscaled 900-&gt;480.</td></tr><tr><td><a href="#scene-ganesha"><b>ganesha</b></a></td><td>55/55</td><td>6,876 faces · 235.1 kB</td><td>59,996 faces · 3,096,844 B</td><td class="num">203.2 s</td><td class="num">238.05 MB</td><td><span class="yes">completed</span></td><td class="small">Ganesha, 55 views; 2176x4608 downscaled to 227x480.</td></tr><tr><td><a href="#scene-ignatius"><b>ignatius</b></a></td><td>66/66</td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="skip">skipped (budget)</span></td><td class="small">Batch stopped at 21:29 after 10 scenes completed (templeRing, fine_plant, fine_octopus, templeSparse, dinoSparse, dinoRing, fine_fence, bust, fine_dino_skull, ganesha). ignatius 66</td></tr><tr><td><a href="#scene-fine_flower"><b>fine_flower</b></a></td><td>0/60</td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="skip">infeasible</span></td><td class="small">No COLMAP sparse model (0/60 poses) — OpenMVS cannot run</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note"><sup>†</sup> InterfaceCOLMAP v2.4.0 was run once and shared by both v2.4.0 paths; 1.95 s is the export duration stated in its log (wall clock including startup about 4 s), peak 7.59 MB. Combined = 1.954 + 227.06 + 13.62 + 590.67 + 1.90 + 2.70 = 837.90 s. The old v2.4.0 TextureMesh attempt (13.27 s) is excluded because it was superseded by the fixed texturing pass; the old full v2.4.0 masked run took 846.6 s. Exact commands and logs: <code>README.md</code>, <code>results.json</code>, <code>logs\exp2_*.log</code>.</p>
-
-      <div class="grid g2" style="margin-top:22px">
-        <div class="card card-pad">
-          <h3>Pipeline facts</h3>
-          <ul class="list">
-            <li><b>Input:</b> templeRing, 47/47 views registered, 640×480 PNG, 8,192 sparse points (COLMAP 4.2.1 sparse model; mean reprojection error 0.431 px per upstream <code>cameras/report.json</code>).</li>
-            <li><b>Camera fix:</b> source model is OPENCV with k1=k2=p1=p2=0. InterfaceCOLMAP rejects OPENCV unless it is PINHOLE, so <code>cameras.bin</code> was rewritten as PINHOLE keeping fx=1777.051, fy=1530.493, cx=320, cy=240 exactly (same log line in both builds: <code>f 2.777x2.391</code>).</li>
-            <li><b>Masks:</b> existing upstream 47 binary masks (0/255, mean foreground ≈ 23.7%). The fixed pass uses <code>colmap_dev/images/templeR0001.mask.png …</code> next to the images with <code>--ignore-mask-label 0</code>; the 2.4.0 masked run used <code>masks_omvs/templeR0001.mask.png</code>.</li>
-            <li><b>Densify fusion:</b> masked 213,377 of 2,050,226 depths (10%); unmasked 363,456 of 3,972,815 (9%). Masked log warning: depth-map cache needed 1,319 MB, 1,129 MB available; stage still finished.</li>
-            <li><b>RefineMesh cleaning:</b> masked input 65,690 v / 131,343 f was cleaned to 12,331 v / 24,625 f, then 10,121 v / 20,191 f before refinement, ending at 10,132 v / 20,213 f. No user decimation was applied.</li>
-            <li><b>Web conversion:</b> fixed OpenMVS OBJ 2,006,888 B + 512×1024 PNG atlas 849,226 B → raw GLB 1,411,196 B via <code>scripts/obj_to_glb.py</code> → shared gltf-transform tooling (weld, normals, max 1024 texture, WebP quality 86) → 647,264 B GLB; 20,213 faces unchanged.</li>
-          </ul>
-        </div>
-        <div class="card card-pad">
-          <h3>Hardware, versions &amp; binary provenance</h3>
-          <ul class="list">
-            <li><b>Machine:</b> Windows 10 x64; Intel Core i3-10100 @ 3.60 GHz (4 cores / 8 threads); 15.80 GB RAM; NVIDIA GTX 1650 SUPER 4 GB (not used — both final chains are CPU-only).</li>
-            <li><b>Geometry binary:</b> OpenMVS v2.4.0 x64 prebuilt, build date 2026-01-20 00:13:37, <code>OpenMVS_Windows_x64.zip</code> (22,363,227 B, SHA-256 <code>0c31660c…8b2167</code>) from the official v2.4.0 release.</li>
-            <li><b>Texturing-fix binary:</b> OpenMVS <code>v2.4.0 (663dfe4)</code>, build date 2026-12-12 17:56:34, official GitHub Actions artifact <code>OpenMVS_Windows_Release_x64</code> (artifact 16630512828, run 49006569252, develop commit <code>663dfe49549cbca15194f91345b942c0d20ed61c</code>). Archive 23,659,027 B, SHA-256 <code>7b8cd7ee…4d50ca4</code>.</li>
-            <li><b>COLMAP (read-only sparse + import checks):</b> 4.2.1, commit bd1fcf6. <b>Python:</b> 3.12.10 (numpy, Pillow). <b>Node:</b> 24 with gltf-transform + sharp from shared tooling.</li>
-            <li><b>Other binaries tested, not used for final:</b> OpenMVS v2.3.0 release (TextureMesh crashed saving, <code>0xC0000005</code> / exit <code>-1073741819</code>); v2.4.0 CUDA build (TextureMesh ran with CUDA initialized, same corrupted atlas); mis-downloaded Ubuntu artifact (not used; its Linux ELF files do not run on Windows).</li>
-          </ul>
-        </div>
-      </div>
+      <p class="table-note">templeRing values come from the fixed follow-up (geometry 833.3 s + develop texturing 4.6 s = 837.9 s, peak 560.0 MB). For other scenes, peak WS is the max OpenMVS <code>PeakWorkingSetSize</code> across stages. Baseline source sizes and encoding are in each card and in <code>results.json</code>. * fine_dino_skull wall time includes an environment pause of roughly 30 minutes during ReconstructMesh (clock gap ~20:46→21:20); its other stages total only ~387 s.</p>
     </div>
   </section>
 
-  <!-- GAPS -->
+  <section id="scenes">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Per-scene cards</p>
+        <h2>OpenMVS fixed vs existing baseline</h2>
+        <p>Each completed scene has two embedded <code>&lt;model-viewer&gt;</code> cards shown side-by-side: fixed OpenMVS output on the left, web-optimised baseline on the right. Viewers auto-frame each model, so on-screen scale is normalised; drag to orbit. Scenes that were skipped, failed or infeasible are listed with their reason.</p>
+      </div>
+      
+        <article class="card scene-card" id="scene-templeRing">
+          <div class="viewer-head">
+            <div><h3>templeRing</h3><p>Temple of the Masks ring, 47 views. Reference deep-dive (fixed texture via develop 663dfe4).</p></div>
+            <span class="tag ok">Completed · fixed texture</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/templeRing_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of templeRing"></model-viewer></div>
+              <div class="viewer-foot">512x1024 WebP (from clean 512x1024 dev atlas) · faces 20,213 · extents —</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/templeRing.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of templeRing"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 64,979 faces · 1,952,752 B (1.95 MB). Source <code>scenes/templeRing/final/object_display.glb</code>: 819,427 faces, 61,913,056 B. Encoding: vertex colour (COLOR_0), no texture.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>47/47</b></span>
+          <span class="fact"><b>20,213</b> OpenMVS faces</span>
+          <span class="fact"><b>10,132</b> refined PLY verts</span>
+          <span class="fact"><b>13,722</b> GLB verts</span>
+          <span class="fact"><b>647.3 kB (632 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>64,979</b> baseline web faces</span>
+          <span class="fact"><b>1,952,752 B (1.95 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>837.9 s</b></span>
+          <span class="fact">peak WS <b>560.02 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Deep-dive with ablations and methodology: <a href="./templeRing.html">OpenMVS on templeRing →</a> </div>
+        </article>
+
+        <article class="card scene-card" id="scene-fine_plant">
+          <div class="viewer-head">
+            <div><h3>fine_plant</h3><p>Fine plant, 45 views at native 450x450.</p></div>
+            <span class="tag warn">Completed · low detail</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry + TextureMesh develop 663dfe4 (full dev pilot)</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/fine_plant_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of fine_plant"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 5,436 · extents [1.6394, 2.3513, 1.8144]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/fine_plant.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of fine_plant"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 45,122 faces · 1,683,068 B (1.68 MB). Source <code>scenes/fine_plant/final/object_display.glb</code>: 45,122 faces, 4,393,288 B. Encoding: texture:(1024, 382) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>45/45</b></span>
+          <span class="fact"><b>5,436</b> OpenMVS faces</span>
+          <span class="fact"><b>3,274</b> refined PLY verts</span>
+          <span class="fact"><b>4,834</b> GLB verts</span>
+          <span class="fact"><b>245.7 kB (240 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>45,122</b> baseline web faces</span>
+          <span class="fact"><b>1,683,068 B (1.68 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>1099.2 s</b></span>
+          <span class="fact">peak WS <b>263.43 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Develop-chain pilot at native 450×450, tuned RefineMesh: only 5,436 faces survive; leaves are fragmented into separate pieces versus the baseline. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-fine_octopus">
+          <div class="viewer-head">
+            <div><h3>fine_octopus</h3><p>Fine octopus, 51 views downscaled 600-&gt;480.</p></div>
+            <span class="tag warn">Completed · reduced detail</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/fine_octopus_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of fine_octopus"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 10,109 · extents [3.7546, 1.0532, 1.3232]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/fine_octopus.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of fine_octopus"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 60,000 faces · 2,929,320 B (2.93 MB). Source <code>scenes/fine_octopus/final/object_display.glb</code>: 167,336 faces, 12,687,280 B. Encoding: texture:(1024, 351) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>51/51</b></span>
+          <span class="fact"><b>10,109</b> OpenMVS faces</span>
+          <span class="fact"><b>5,106</b> refined PLY verts</span>
+          <span class="fact"><b>9,417</b> GLB verts</span>
+          <span class="fact"><b>416.9 kB (407 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>60,000</b> baseline web faces</span>
+          <span class="fact"><b>2,929,320 B (2.93 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>587.3 s</b></span>
+          <span class="fact">peak WS <b>460.52 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Downscaled 600→480 with tuned RefineMesh: 10,109 faces; the octopus is recognisable and cleanly textured but flatter/lower-detail than the baseline. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-templeSparse">
+          <div class="viewer-head">
+            <div><h3>templeSparse</h3><p>Temple sparse ring, 16 views downscaled 640x480-&gt;480x360; sparse/masks/baseline from templeSparseRing.</p></div>
+            <span class="tag ok">Completed · fixed texture</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/templeSparse_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of templeSparse"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 12,768 · extents [0.2794, 0.6425, 0.4986]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/templeSparse.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of templeSparse"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 49,514 faces · 1,253,768 B (1.25 MB). Source <code>scenes/templeSparseRing/final/object_display.glb</code>: 312,746 faces, 23,679,552 B. Encoding: (1024, 550) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>16/16</b></span>
+          <span class="fact"><b>12,768</b> OpenMVS faces</span>
+          <span class="fact"><b>6,380</b> refined PLY verts</span>
+          <span class="fact"><b>7,654</b> GLB verts</span>
+          <span class="fact"><b>371.8 kB (363 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>49,514</b> baseline web faces</span>
+          <span class="fact"><b>1,253,768 B (1.25 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>57.9 s</b></span>
+          <span class="fact">peak WS <b>158.22 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">16/16 views: readable temple mesh and texture; source camera intrinsics are unusually non-square (fx=6085.9, fy=1559.7 at 640×480), carried through the resize as PINHOLE. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-dinoSparse">
+          <div class="viewer-head">
+            <div><h3>dinoSparse</h3><p>Dino sparse ring, 6 of 16 views registered (colmap_attempt1_sparse; sparse/0 empty).</p></div>
+            <span class="tag warn">Completed · partial 6/16</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/dinoSparse_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of dinoSparse"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 10,933 · extents [1.5876, 0.9621, 0.6861]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/dinoSparse.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of dinoSparse"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 49,249 faces · 1,207,420 B (1.21 MB). Source <code>scenes/dinoSparseRing/final/object_display.glb</code>: 568,578 faces, 42,076,392 B. Encoding: (1024, 604) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>6/16</b></span>
+          <span class="fact"><b>10,933</b> OpenMVS faces</span>
+          <span class="fact"><b>5,516</b> refined PLY verts</span>
+          <span class="fact"><b>6,413</b> GLB verts</span>
+          <span class="fact"><b>287.4 kB (281 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>49,249</b> baseline web faces</span>
+          <span class="fact"><b>1,207,420 B (1.21 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>57.2 s</b></span>
+          <span class="fact">peak WS <b>106.57 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Partial 6/16 registration (235 sparse points): only a partial dino surface is reconstructed; baseline shows the complete dino. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-dinoRing">
+          <div class="viewer-head">
+            <div><h3>dinoRing</h3><p>Dino ring, 24 of 48 views registered (colmap_attempt2_sparse; sparse/0 empty; 783 sparse points).</p></div>
+            <span class="tag warn">Completed · partial 24/48</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/dinoRing_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of dinoRing"></model-viewer></div>
+              <div class="viewer-foot">256×1024 RGB · faces 18,790 · extents [0.7392, 0.7069, 0.4322]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/dinoRing.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of dinoRing"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 64,999 faces · 1,953,964 B (1.95 MB). Source <code>scenes/dinoRing/final/object_display.glb</code>: 675,985 faces, 51,371,308 B. Encoding: vertex colour (COLOR_0), no texture.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>24/48</b></span>
+          <span class="fact"><b>18,790</b> OpenMVS faces</span>
+          <span class="fact"><b>9,428</b> refined PLY verts</span>
+          <span class="fact"><b>12,502</b> GLB verts</span>
+          <span class="fact"><b>545.3 kB (533 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>64,999</b> baseline web faces</span>
+          <span class="fact"><b>1,953,964 B (1.95 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>164.9 s</b></span>
+          <span class="fact">peak WS <b>201.44 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Partial 24/48 registration (783 sparse points): only part of the dino is reconstructed, with large orange unmapped patches on masked/excluded regions; the baseline web copy is the full dino. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-fine_fence">
+          <div class="viewer-head">
+            <div><h3>fine_fence</h3><p>Fine fence, 32 of 53 views registered (partial).</p></div>
+            <span class="tag warn">Completed · poor geometry</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/fine_fence_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of fine_fence"></model-viewer></div>
+              <div class="viewer-foot">512×1024 RGB · faces 11,671 · extents [3.6487, 0.9038, 1.6127]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/fine_fence.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of fine_fence"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 59,340 faces · 1,152,012 B (1.15 MB). Source <code>scenes/fine_fence/final/object_display.glb</code>: 1,951,094 faces, 143,364,100 B. Encoding: (1024, 459) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>32/53</b></span>
+          <span class="fact"><b>11,671</b> OpenMVS faces</span>
+          <span class="fact"><b>5,854</b> refined PLY verts</span>
+          <span class="fact"><b>10,860</b> GLB verts</span>
+          <span class="fact"><b>474.1 kB (463 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>59,340</b> baseline web faces</span>
+          <span class="fact"><b>1,152,012 B (1.15 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>128.1 s</b></span>
+          <span class="fact">peak WS <b>321.06 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">Partial 32/53 registration: OpenMVS geometry collapses into a thin elongated sliver with little fence structure, whereas the baseline (59,340-face sloppy web copy of the full source) shows the fence. Kept as-is rather than hidden. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-bust">
+          <div class="viewer-head">
+            <div><h3>bust</h3><p>Bust, 48 of 52 views registered; 1504x2256 downscaled to 320x480.</p></div>
+            <span class="tag warn">Completed · reduced detail</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/bust_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of bust"></model-viewer></div>
+              <div class="viewer-foot">1024×1024 RGB · faces 43,965 · extents [1.5158, 2.0148, 1.5271]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/bust.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of bust"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 60,000 faces · 2,182,604 B (2.18 MB). Source <code>scenes/bust/final/object_display.glb</code>: 160,784 faces, 14,771,624 B. Encoding: texture:(1024, 354) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>48/52</b></span>
+          <span class="fact"><b>43,965</b> OpenMVS faces</span>
+          <span class="fact"><b>22,065</b> refined PLY verts</span>
+          <span class="fact"><b>26,755</b> GLB verts</span>
+          <span class="fact"><b>1,226,528 B (1.23 MB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>60,000</b> baseline web faces</span>
+          <span class="fact"><b>2,182,604 B (2.18 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>284.8 s</b></span>
+          <span class="fact">peak WS <b>306.07 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">48/52 registered, 1504×2256 originals downscaled to 320×480: 43,965-face result with clean 1024² texture, but part of the bust (back/body) is missing or simplified versus the complete baseline. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-fine_dino_skull">
+          <div class="viewer-head">
+            <div><h3>fine_dino_skull</h3><p>Fine dino skull, 66 views downscaled 900-&gt;480.</p></div>
+            <span class="tag warn">Completed · partial geometry</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/fine_dino_skull_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of fine_dino_skull"></model-viewer></div>
+              <div class="viewer-foot">512×1024 RGB · faces 18,580 · extents [1.9243, 1.6203, 1.679]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/fine_dino_skull.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of fine_dino_skull"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 59,026 faces · 1,368,544 B (1.37 MB). Source <code>scenes/fine_dino_skull/final/object_display.glb</code>: 866,016 faces, 64,795,048 B. Encoding: (1024, 347) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>66/66</b></span>
+          <span class="fact"><b>18,580</b> OpenMVS faces</span>
+          <span class="fact"><b>9,331</b> refined PLY verts</span>
+          <span class="fact"><b>14,895</b> GLB verts</span>
+          <span class="fact"><b>687.0 kB (671 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>59,026</b> baseline web faces</span>
+          <span class="fact"><b>1,368,544 B (1.37 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>2508.3 s</b></span>
+          <span class="fact">peak WS <b>573.55 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">66/66 views, 480×480 work copy. OpenMVS reconstructs only part of the skull with a torn/uneven surface, versus the complete baseline skull. Recorded MVS wall time is 2,508 s, but 2,121 s of that was ReconstructMesh spanning an environment pause (wall clock jumped from ~20:46 to ~21:20); the other stages took 105 s densify, 273 s refine, 2.6 s dev import, 4.1 s texture, so actual active runtime is much shorter. </div>
+        </article>
+
+        <article class="card scene-card" id="scene-ganesha">
+          <div class="viewer-head">
+            <div><h3>ganesha</h3><p>Ganesha, 55 views; 2176x4608 downscaled to 227x480.</p></div>
+            <span class="tag bad">Completed · mostly unmapped texture</span>
+          </div>
+          <div class="pair">
+            <div class="mini">
+              <div class="viewer-head"><div><h4>OpenMVS fixed</h4><p>geometry v2.4.0 + TextureMesh develop 663dfe4</p></div><span class="tag ok">OpenMVS</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/ganesha_fixed.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.2" environment-image="neutral" interaction-prompt="none" alt="OpenMVS fixed reconstruction of ganesha"></model-viewer></div>
+              <div class="viewer-foot">256×512 RGB · faces 6,876 · extents [1.2556, 1.6043, 1.243]</div>
+            </div>
+            <div class="mini">
+              <div class="viewer-head"><div><h4>Existing pipeline baseline</h4><p>web-optimised copy for comparison</p></div><span class="tag note">Baseline</span></div>
+              <div class="viewer-shell"><model-viewer src="./models/baseline/ganesha.glb" camera-controls touch-action="pan-y" camera-orbit="30deg 70deg 120%" field-of-view="30deg" shadow-intensity="0" exposure="1.15" environment-image="neutral" interaction-prompt="none" alt="Existing pipeline baseline reconstruction of ganesha"></model-viewer></div>
+              <div class="viewer-foot">Web baseline copy: 59,996 faces · 3,096,844 B (3.10 MB). Source <code>scenes/ganesha/final/object_display.glb</code>: 342,530 faces, 25,226,172 B. Encoding: texture:(1024, 303) RGB.</div>
+            </div>
+          </div>
+          <div class="scene-meta"><div class="facts">
+          <span class="fact">registered views <b>55/55</b></span>
+          <span class="fact"><b>6,876</b> OpenMVS faces</span>
+          <span class="fact"><b>3,438</b> refined PLY verts</span>
+          <span class="fact"><b>5,036</b> GLB verts</span>
+          <span class="fact"><b>235.1 kB (230 KiB)</b> OpenMVS GLB</span>
+          <span class="fact"><b>59,996</b> baseline web faces</span>
+          <span class="fact"><b>3,096,844 B (3.10 MB)</b> baseline GLB</span>
+          <span class="fact">MVS runtime <b>203.2 s</b></span>
+          <span class="fact">peak WS <b>238.05 MB</b></span>
+        </div></div>
+          <div class="scene-meta" style="padding-top:0;color:var(--muted);font-size:13.5px">55/55 registered, 2176×4608 originals downscaled to 227×480. OpenMVS produced a small 6,876-face mesh but most of its surface is flat orange empty-colour fill (unmapped texture), with only a small textured fragment; the clean run used the fixed develop TextureMesh, so this is a geometry/coverage failure for this downscaled masked ganesha scene, not the v2.4.0 atlas bug. Baseline is the full-colour ganesha. </div>
+        </article>
+
+      <article class="card scene-card" id="scene-ignatius">
+        <div class="viewer-head">
+          <div><h3>ignatius</h3><p>Ignatius (iter2_coverage sparse/masks/baseline), 66 views downscaled 1920x1080-&gt;480x270.</p></div>
+          <span class="tag note">Skipped · time budget</span>
+        </div>
+        <div class="scene-missing"><b>Status: Skipped · time budget.</b> Batch stopped at 21:29 after 10 scenes completed (templeRing, fine_plant, fine_octopus, templeSparse, dinoSparse, dinoRing, fine_fence, bust, fine_dino_skull, ganesha). ignatius 66 views/51,130 sparse points was prepared/started but not completed to protect the 2-hour delivery time-box.</div>
+      </article>
+
+      <article class="card scene-card" id="scene-fine_flower">
+        <div class="viewer-head">
+          <div><h3>fine_flower</h3><p>Fine flower, 60 views: no COLMAP sparse model exists (thesis audit: 0/60 poses) -&gt; cannot run OpenMVS.</p></div>
+          <span class="tag warn">Infeasible · no sparse model</span>
+        </div>
+        <div class="scene-missing"><b>Status: Infeasible · no sparse model.</b> No COLMAP sparse model exists for fine_flower (thesis audit: 0/60 poses). OpenMVS needs camera poses + sparse points, so the chain was not started.</div>
+      </article>
+    </div>
+  </section>
+
   <section id="gaps">
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">Known gaps / notes</p>
-        <h2>What remains open, and what is not claimed</h2>
-        <p>Everything below is recorded from run logs in the project directory.</p>
+        <h2>What this comparison does and does not show</h2>
       </div>
       <div class="gaps">
-        <div class="gap ok">
-          <h3><span class="dot"></span>Texture fix lives on develop, not in the v2.4.0 release</h3>
-          <p>The released v2.4.0 prebuilt still produces corrupted atlases. The fix was verified only with the official develop CI artifact <code>663dfe4</code> built 2026-12-12; no newer tagged release was available or tested. Upstream issues #1257 and #1258 describe the same 2.4.0 black/garbled texture problem and point to develop fixes.</p>
-        </div>
-        <div class="gap warn">
-          <h3><span class="dot"></span>Develop build was used only for the texturing pass</h3>
-          <p>DensifyPointCloud, ReconstructMesh and RefineMesh were not re-run on develop. The fixed result therefore combines v2.4.0 geometry with develop InterfaceCOLMAP + TextureMesh on the same COLMAP poses and refined PLY. The geometry is unchanged (extents 0.9110 × 0.6723 × 0.5298); a full develop-pipeline rerun was outside the bounded follow-up.</p>
-        </div>
-        <div class="gap warn">
-          <h3><span class="dot"></span>Object isolation still depends on upstream masks</h3>
-          <p>Without masks, the v2.4.0 run reconstructs the backdrop as a large shell around the temple (extents 1.052 × 1.444 × 2.187; 36,699 faces after refinement) and its v2.4.0 texture is corrupted. The unmasked path was not re-textured with develop. Masks come from the read-only scene's SAM2 segmentation stage; this showcase did not generate or tune them.</p>
-        </div>
-        <div class="gap warn">
-          <h3><span class="dot"></span>Camera model was rewritten; sparse model is upstream</h3>
-          <p>InterfaceCOLMAP failed on the original OPENCV camera (<code>no valid cameras (make sure they are in PINHOLE model)</code>). All distortion terms were exactly zero, so rewriting to PINHOLE loses nothing and keeps fx=1777.051, fy=1530.493 (non-square pixels). No SfM was rerun here.</p>
-        </div>
-        <div class="gap warn">
-          <h3><span class="dot"></span>Densify fusion is low; memory warning and automatic cleanup occurred</h3>
-          <p>Only 10% of masked depths fused (213,377 of 2,050,226). Densify logged a non-fatal depth-map cache memory warning under shared machine load. RefineMesh's default cleaning cut the masked mesh from 131,343 to 20,213 faces before refinement; the web GLB keeps all refined faces.</p>
-        </div>
-        <div class="gap info">
-          <h3><span class="dot"></span>Geometry is coarser than baseline; three tiny texture holes remain; no accuracy metrics</h3>
-          <p>The fixed OpenMVS mesh is recognisable and cleanly textured, but its surface is smoother/less detailed than the baseline and three tiny orange unmapped spots are visible (two near the lower-left bar/opening and one at the bottom tip of the front-right pillar). No ground-truth mesh exists here, so no Chamfer, accuracy/completeness, PSNR or SSIM score is reported. Only derived meshes, generated atlases and screenshots are hosted — never raw input photos. All processing was local.</p>
-        </div>
+        <div class="gap warn"><h3><span class="dot"></span>Hybrid binaries and reduced resolution</h3><p>Geometry uses the released v2.4.0 prebuilt (faster than the develop build; its TextureMesh is broken). Texturing uses develop 663dfe49. High-resolution scenes were downscaled in work copies to max dimension 480, RefineMesh ran with <code>--resolution-level 1 --scales 1 --max-face-area 32</code>, and <code>fine_plant</code> was the only scene run on develop end-to-end (a ~18 min timing pilot).</p></div>
+        <div class="gap warn"><h3><span class="dot"></span>Partial and infeasible scenes</h3><p>dinoRing uses 24/48 registered views, fine_fence 32/53, dinoSparse 6/16, bust 48/52. For dinoRing and dinoSparse <code>cameras/sparse/0</code> was empty, so the COLMAP attempt models were used. fine_flower has no sparse model at all (thesis audit 0/60 poses) and cannot run OpenMVS.</p></div>
+        <div class="gap info"><h3><span class="dot"></span>Baselines modified for the web</h3><p>templeRing, bust, ganesha, fine_octopus, fine_plant and dinoRing baselines come from <code>_shared/baseline</code> unchanged. fine_dino_skull and fine_fence source baselines (64.8 MB / 143.4 MB) were simplified to ~60k faces with shared <code>build_glb.mjs --sloppy 1</code>; templeSparse and dinoSparse likewise; ignatius baseline is copied directly from <code>iter2_coverage/final/object.glb</code> (5.9 MB).</p></div>
+        <div class="gap info"><h3><span class="dot"></span>Visual comparison only</h3><p>No ground-truth mesh, Chamfer distance, accuracy/completeness score, PSNR or SSIM was computed. Viewers auto-frame each model, so relative apparent size is not a measurement. Only derived meshes and atlas images are hosted; no input photos are published.</p></div>
       </div>
+      <div class="note-row"><span class="small">Generated 2026-12-19 21:32 · local processing only · OpenMVS is AGPL-3.0; this is an independent thesis showcase.</span><div class="linkrow"><a href="./templeRing.html">templeRing deep-dive →</a><a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">OpenMVS source ↗</a><a href="https://github.com/DimonBel/thesis-openmvs-showcase" target="_blank" rel="noopener">Site repo ↗</a></div></div>
     </div>
   </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div><b>OpenMVS on templeRing</b> · Thesis showcase · first run and follow-up recorded 2026-12-19 · <a href="#top">Back to top ↑</a></div>
-    <div>OpenMVS is developed by the OpenMVS project at <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a> and licensed AGPL-3.0. This page is an independent thesis showcase and is not affiliated with the OpenMVS project. Baseline model supplied by the shared showcase assets from the existing reconstruction pipeline.</div>
-    <div>Viewer: local copy of Google <code>&lt;model-viewer&gt;</code> 0.8.2 · GLBs bundled locally · no trackers, no external requests except source links.</div>
-  </div>
-</footer>
-
+<footer><div class="wrap"><div><b>OpenMVS across thesis scenes</b> · generated 2026-12-19 21:32 · <a href="#top">Back to top ↑</a></div><div>OpenMVS is developed at <a href="https://github.com/cdcseacave/openMVS" target="_blank" rel="noopener">github.com/cdcseacave/openMVS</a> (AGPL-3.0). Independent thesis showcase; baseline meshes from the existing thesis pipeline. No raw photos hosted.</div><div>Viewer: local <code>&lt;model-viewer&gt;</code> 0.8.2 bundle · 26 viewer instances expected on this page (10 scene pairs × 2, plus 6 in the deep-dive page which is separate).</div></div></footer>
 </body>
 </html>
